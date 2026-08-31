@@ -53,11 +53,24 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  // Helper to strictly prevent duplicate document IDs in state
+  const deduplicateDocs = useCallback((docs: DocumentItem[]): DocumentItem[] => {
+    const seen = new Set<string>();
+    const result: DocumentItem[] = [];
+    for (const doc of docs) {
+      if (doc && doc.id && !seen.has(doc.id)) {
+        seen.add(doc.id);
+        result.push(doc);
+      }
+    }
+    return result;
+  }, []);
+
   // Initial Data Fetch & Real-time Cloud Sync
   const loadData = useCallback(async () => {
     try {
       const docResult = await storageService.getDocuments();
-      setDocuments(docResult.documents);
+      setDocuments(deduplicateDocs(docResult.documents));
       setIsOffline(docResult.isOffline);
 
       const profileResult = await storageService.getProfile();
@@ -67,14 +80,14 @@ export default function App() {
     } catch (err) {
       console.error('Error loading data:', err);
     }
-  }, []);
+  }, [deduplicateDocs]);
 
   useEffect(() => {
     loadData();
 
     // Subscribe to real-time updates from Firebase Firestore across all devices
     const unsubDocs = storageService.subscribeDocuments((liveDocs) => {
-      setDocuments(liveDocs);
+      setDocuments(deduplicateDocs(liveDocs));
       setIsOffline(!navigator.onLine);
     });
 
@@ -102,7 +115,7 @@ export default function App() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [loadData, addToast]);
+  }, [loadData, addToast, deduplicateDocs]);
 
   // Handler: Select Category from Sidebar
   const handleSelectCategory = (moduleId: ModuleId | 'all' | 'pinned', subCategoryId = 'all') => {
@@ -154,11 +167,11 @@ export default function App() {
   const handleSaveDocument = async (docData: Partial<DocumentItem>) => {
     if (editingDoc) {
       const updated = await storageService.updateDocument(editingDoc.id, docData);
-      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setDocuments((prev) => deduplicateDocs(prev.map((d) => (d.id === updated.id ? updated : d))));
       addToast('Cập nhật tài liệu thành công!');
     } else {
       const created = await storageService.addDocument(docData);
-      setDocuments((prev) => [created, ...prev]);
+      setDocuments((prev) => deduplicateDocs([created, ...prev.filter((d) => d.id !== created.id)]));
       addToast('Thêm mới tài liệu thành công!');
     }
   };

@@ -96,9 +96,11 @@ export const firebaseService = {
       q, 
       (snapshot) => {
         const docs: DocumentItem[] = [];
+        const seenIds = new Set<string>();
         snapshot.forEach((snap) => {
           const data = snap.data() as DocumentItem;
-          if (data && data.id) {
+          if (data && data.id && !seenIds.has(data.id)) {
+            seenIds.add(data.id);
             docs.push(data);
           }
         });
@@ -151,9 +153,11 @@ export const firebaseService = {
         return [];
       }
       const docs: DocumentItem[] = [];
+      const seenIds = new Set<string>();
       snap.forEach((d) => {
         const data = d.data() as DocumentItem;
-        if (data && data.id) {
+        if (data && data.id && !seenIds.has(data.id)) {
+          seenIds.add(data.id);
           docs.push(data);
         }
       });

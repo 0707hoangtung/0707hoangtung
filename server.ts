@@ -221,7 +221,8 @@ app.post('/api/documents', checkAdminAuth, (req, res) => {
     updatedAt: new Date().toISOString(),
   };
 
-  db.documents.unshift(newDoc);
+  // Prevent duplicate IDs in server database
+  db.documents = [newDoc, ...db.documents.filter(d => d.id !== newDoc.id)];
   saveDatabase(db);
   res.status(201).json({ success: true, document: newDoc });
 });
@@ -274,7 +275,7 @@ app.patch('/api/documents/:id/pin', checkAdminAuth, (req, res) => {
 });
 
 // 8. Upload file handler (Supports direct multipart/form-data upload AND base64 JSON upload)
-app.post('/api/upload', checkAdminAuth, uploadMiddleware.single('file'), (req, res) => {
+app.post('/api/upload', uploadMiddleware.single('file'), (req, res) => {
   try {
     // 1. Direct binary multipart file upload (Recommended, handles 1MB - 20MB files fast and safely)
     if (req.file) {

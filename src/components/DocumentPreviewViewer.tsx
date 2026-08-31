@@ -242,13 +242,35 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
       <div className="flex-1 overflow-auto relative p-3 sm:p-6 flex justify-center bg-[#1c222c]">
 
         {/* CASE 1: PDF Viewer with Canvas rendering (bypasses Chrome iframe block) */}
-        {isPdf && fileUrl ? (
+        {isPdf && (fileUrl || fileBuffer) ? (
           <PdfViewer
             fileUrl={fileUrl}
             fileBuffer={fileBuffer}
             fileName={doc.fileName || doc.title}
             onDownloadOriginal={() => downloadOriginalDocument(doc)}
           />
+        ) : isPdf && doc.content ? (
+          /* CASE 1b: PDF Extracted Text Preview */
+          <div className="w-full max-w-3xl bg-white shadow-xl rounded-lg p-8 sm:p-12 border border-slate-200 space-y-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500">
+              <span className="font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
+                PDF • Trích xuất văn bản
+              </span>
+              <span className="text-slate-400 font-mono">{doc.fileName || doc.title}</span>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-2">{doc.title}</h3>
+              {doc.description && (
+                <p className="text-sm text-slate-600 italic bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                  {doc.description}
+                </p>
+              )}
+              <div className="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-sans bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono">
+                {doc.content}
+              </div>
+            </div>
+          </div>
         ) : isDocx ? (
           /* CASE 2: Word (.docx) Authentic Viewer with A4 paper presentation */
           <div 
@@ -309,9 +331,16 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
                   {doc.description}
                 </p>
               )}
-              <div className="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-sans">
-                {doc.content || 'Chưa có nội dung xem trước dạng văn bản. Vui lòng tải tệp gốc để xem toàn bộ.'}
-              </div>
+              {doc.previewHtml ? (
+                <div 
+                  className="docx-preview-content prose max-w-none text-slate-900 leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: doc.previewHtml }}
+                />
+              ) : (
+                <div className="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-sans">
+                  {doc.content || 'Chưa có nội dung xem trước dạng văn bản. Vui lòng tải tệp gốc để xem toàn bộ.'}
+                </div>
+              )}
             </div>
           </div>
         )}

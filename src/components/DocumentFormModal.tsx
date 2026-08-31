@@ -16,6 +16,7 @@ import { DocumentItem, ModuleId, FileType } from '../types';
 import { MODULES } from '../data/modules';
 import { storageService } from '../services/storageService';
 import { extractDocxContent } from '../utils/docxReader';
+import { extractPdfContent } from '../utils/pdfReader';
 
 interface DocumentFormModalProps {
   isOpen: boolean;
@@ -186,6 +187,16 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
         }
       } catch (docErr) {
         console.warn('Docx extraction error:', docErr);
+      }
+    } else if (nameLower.endsWith('.pdf')) {
+      // If PDF, extract readable text for instant preview and search
+      try {
+        const extractedPdf = await extractPdfContent(file);
+        if (extractedPdf.text && !content.trim()) {
+          setContent(extractedPdf.text.slice(0, 10000));
+        }
+      } catch (pdfErr) {
+        console.warn('PDF extraction error:', pdfErr);
       }
     }
 
