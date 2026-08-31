@@ -1,6 +1,7 @@
 import { DocumentItem, TeacherProfile } from '../types';
 import { INITIAL_DOCUMENTS, INITIAL_TEACHER_PROFILE } from '../data/initialData';
 import { firebaseService } from './firebase';
+import { localFileCache } from './localFileCache';
 import { Unsubscribe } from 'firebase/firestore';
 
 const LOCAL_DOCS_KEY = 'hsgv_documents_cache_v1';
@@ -344,12 +345,21 @@ export const storageService = {
     fileOrName: File | string,
     fileData?: string,
     fileType?: string
-  ): Promise<{ fileUrl: string; fileName: string; fileSize?: string }> {
+  ): Promise<{ fileUrl: string; fileName: string; fileSize?: string; buffer?: ArrayBuffer }> {
     const token = this.getAdminToken();
 
     // 1. Direct Binary File Upload via FormData (Best & Fastest)
     if (fileOrName instanceof File) {
       const file = fileOrName;
+      let arrayBuf: ArrayBuffer | null = null;
+      try {
+        arrayBuf = await file.arrayBuffer();
+        // Pre-cache in IndexedDB by file name
+        await localFileCache.saveFile(file.name, arrayBuf);
+      } catch (err) {
+        console.warn('Pre-cache arrayBuffer error:', err);
+      }
+
       const formData = new FormData();
       formData.append('file', file);
 
@@ -364,10 +374,15 @@ export const storageService = {
 
         if (response.ok) {
           const resData = await response.json();
+          if (arrayBuf) {
+            if (resData.fileUrl) await localFileCache.saveFile(resData.fileUrl, arrayBuf);
+            if (resData.storedFileName) await localFileCache.saveFile(resData.storedFileName, arrayBuf);
+          }
           return {
             fileUrl: resData.fileUrl,
             fileName: resData.fileName || file.name,
             fileSize: resData.fileSize,
+            buffer: arrayBuf || undefined,
           };
         }
       } catch (err) {
@@ -377,6 +392,7 @@ export const storageService = {
       return {
         fileUrl: '',
         fileName: file.name,
+        buffer: arrayBuf || undefined,
       };
     }
 
@@ -407,6 +423,77 @@ export const storageService = {
       fileUrl: '',
       fileName,
     };
+  },
+
+  async cacheDocumentBuffer(docId: string, fileName: string, fileUrl: string, buffer: ArrayBuffer): Promise<void> {
+    if (docId) await localFileCache.saveFile(docId, buffer);
+    if (fileName) await localFileCache.saveFile(fileName, buffer);
+    if (fileUrl) await localFileCache.saveFile(fileUrl, buffer);
+  },
+
+  async getDocumentBuffer(doc: DocumentItem): Promise<ArrayBuffer | null> {
+    if (!doc) return null;
+
+    // 1. Check local IndexedDB cache
+    if (doc.id) {
+      const buf = await localFileCache.getFile(doc.id);
+      if (buf) return buf;
+    }
+    if (doc.fileUrl) {
+      const buf = await localFileCache.getFile(doc.fileUrl);
+      if (buf) return buf;
+    }
+    if (doc.fileName) {
+      const buf = await localFileCache.getFile(doc.fileName);
+      if (buf) return buf;
+    }
+
+    // 2. Check if fileUrl is base64 data
+    if (doc.fileUrl && doc.fileUrl.startsWith('data:')) {
+      try {
+        const base64 = doc.fileUrl.split(';base64,')[1];
+        if (base64) {
+          const binaryStr = window.atob(base64);
+          const len = binaryStr.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+          }
+          const buf = bytes.buffer;
+          await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf);
+          return buf;
+        }
+      } catch (err) {
+        console.warn('Base64 decode error:', err);
+      }
+    }
+
+    // 3. Try fetching from server
+    if (doc.fileUrl && (doc.fileUrl.startsWith('/uploads/') || doc.fileUrl.startsWith('/api/preview-file/'))) {
+      const safeStoredName = doc.fileUrl.replace('/uploads/', '').replace('/api/preview-file/', '');
+      const fetchUrls = [
+        `/api/preview-file/${encodeURIComponent(safeStoredName)}`,
+        `/uploads/${encodeURIComponent(safeStoredName)}`,
+        doc.fileUrl,
+      ];
+
+      for (const url of fetchUrls) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const buf = await res.arrayBuffer();
+            if (buf && buf.byteLength > 0) {
+              await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf);
+              return buf;
+            }
+          }
+        } catch {
+          // try next URL
+        }
+      }
+    }
+
+    return null;
   },
 
   async getProfile(): Promise<TeacherProfile> {

@@ -18,6 +18,7 @@ import {
 import * as docx from 'docx-preview';
 import { DocumentItem } from '../types';
 import { downloadOriginalDocument, exportDocumentToWord, exportDocumentToPdf } from '../utils/documentExport';
+import { storageService } from '../services/storageService';
 import { PdfViewer } from './PdfViewer';
 
 interface DocumentPreviewViewerProps {
@@ -42,10 +43,32 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
   const [docxRendered, setDocxRendered] = useState<boolean>(false);
   const [docxError, setDocxError] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const [activeBuffer, setActiveBuffer] = useState<ArrayBuffer | null>(fileBuffer || null);
 
   const fileUrl = fileUrlOverride || doc.fileUrl;
   const isPdf = doc.fileType === 'pdf' || doc.fileName?.toLowerCase().endsWith('.pdf') || fileUrl?.toLowerCase().includes('.pdf');
   const isDocx = doc.fileType === 'docx' || doc.fileType === 'doc' || doc.fileName?.toLowerCase().endsWith('.docx') || doc.fileName?.toLowerCase().endsWith('.doc');
+
+  // Automatically resolve cached or fetched file buffer
+  useEffect(() => {
+    let isMounted = true;
+    async function loadBuffer() {
+      if (fileBuffer) {
+        setActiveBuffer(fileBuffer);
+        return;
+      }
+      try {
+        const buf = await storageService.getDocumentBuffer(doc);
+        if (isMounted && buf) {
+          setActiveBuffer(buf);
+        }
+      } catch (err) {
+        console.warn('Buffer resolution notice:', err);
+      }
+    }
+    loadBuffer();
+    return () => { isMounted = false; };
+  }, [doc, fileBuffer]);
 
   // Direct fetch and render for Word (.docx) documents
   useEffect(() => {
@@ -59,7 +82,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
       setDocxRendered(false);
 
       try {
-        let buffer: ArrayBuffer | null = fileBuffer || null;
+        let buffer: ArrayBuffer | null = activeBuffer || fileBuffer || null;
 
         if (!buffer && fileUrl) {
           if (fileUrl.startsWith('data:')) {
@@ -75,12 +98,14 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             }
           } else {
             // Fetch from server
-            const fetchUrl = fileUrl.startsWith('/uploads/') 
-              ? `/api/preview-file/${fileUrl.replace('/uploads/', '')}`
-              : fileUrl;
+            let pureName = fileUrl;
+            if (fileUrl.includes('/api/preview-file/')) pureName = fileUrl.split('/api/preview-file/').pop() || fileUrl;
+            else if (fileUrl.includes('/uploads/')) pureName = fileUrl.split('/uploads/').pop() || fileUrl;
+            const fetchUrl = `/api/preview-file/${encodeURIComponent(pureName)}`;
             const res = await fetch(fetchUrl);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            buffer = await res.arrayBuffer();
+            if (res.ok) {
+              buffer = await res.arrayBuffer();
+            }
           }
         }
 
@@ -104,7 +129,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
           }
         }
       } catch (err: any) {
-        console.warn('Docx rendering error:', err);
+        console.warn('Docx rendering notice:', err);
         if (isMounted) {
           setDocxError(err.message || 'Không thể hiển thị định dạng Word trực tiếp');
         }
@@ -120,7 +145,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [fileUrl, fileBuffer, isDocx]);
+  }, [doc, fileUrl, isDocx, activeBuffer, fileBuffer]);
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 15, 180));
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 15, 60));
@@ -242,35 +267,14 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
       <div className="flex-1 overflow-auto relative p-3 sm:p-6 flex justify-center bg-[#1c222c]">
 
         {/* CASE 1: PDF Viewer with Canvas rendering (bypasses Chrome iframe block) */}
-        {isPdf && (fileUrl || fileBuffer) ? (
+        {isPdf ? (
           <PdfViewer
             fileUrl={fileUrl}
-            fileBuffer={fileBuffer}
+            fileBuffer={activeBuffer || fileBuffer}
             fileName={doc.fileName || doc.title}
+            document={doc}
             onDownloadOriginal={() => downloadOriginalDocument(doc)}
           />
-        ) : isPdf && doc.content ? (
-          /* CASE 1b: PDF Extracted Text Preview */
-          <div className="w-full max-w-3xl bg-white shadow-xl rounded-lg p-8 sm:p-12 border border-slate-200 space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500">
-              <span className="font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
-                PDF • Trích xuất văn bản
-              </span>
-              <span className="text-slate-400 font-mono">{doc.fileName || doc.title}</span>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-2">{doc.title}</h3>
-              {doc.description && (
-                <p className="text-sm text-slate-600 italic bg-slate-50 p-3 rounded-xl border border-slate-200/60">
-                  {doc.description}
-                </p>
-              )}
-              <div className="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-sans bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono">
-                {doc.content}
-              </div>
-            </div>
-          </div>
         ) : isDocx ? (
           /* CASE 2: Word (.docx) Authentic Viewer with A4 paper presentation */
           <div 

@@ -332,13 +332,34 @@ app.post('/api/upload', uploadMiddleware.single('file'), (req, res) => {
   }
 });
 
+// Serve static uploaded files directly
+app.use('/uploads', express.static(UPLOADS_DIR, {
+  setHeaders: (res, filePath) => {
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.removeHeader('X-Frame-Options');
+  },
+}));
+
 // 8.1 Direct File Download with Original Filename
 app.get('/api/download/:fileName', (req, res) => {
   try {
-    const { fileName } = req.params;
-    const requestedName = (req.query.name as string) || fileName;
-    const safeStoredName = path.basename(fileName);
-    const filePath = path.join(UPLOADS_DIR, safeStoredName);
+    const rawFileName = decodeURIComponent(req.params.fileName || '');
+    const requestedName = (req.query.name as string) || rawFileName;
+    const safeStoredName = path.basename(rawFileName);
+    let filePath = path.join(UPLOADS_DIR, safeStoredName);
+
+    if (!fs.existsSync(filePath)) {
+      // Try searching for file matching basename in UPLOADS_DIR
+      const files = fs.readdirSync(UPLOADS_DIR);
+      const matched = files.find(f => f === safeStoredName || f.endsWith(safeStoredName) || safeStoredName.endsWith(f));
+      if (matched) {
+        filePath = path.join(UPLOADS_DIR, matched);
+      }
+    }
 
     if (fs.existsSync(filePath)) {
       return res.download(filePath, requestedName);
@@ -353,17 +374,27 @@ app.get('/api/download/:fileName', (req, res) => {
 // 8.2 Direct File Preview with proper Content-Type
 app.get('/api/preview-file/:fileName', (req, res) => {
   try {
-    const { fileName } = req.params;
-    const safeStoredName = path.basename(fileName);
-    const filePath = path.join(UPLOADS_DIR, safeStoredName);
+    const rawFileName = decodeURIComponent(req.params.fileName || '');
+    const safeStoredName = path.basename(rawFileName);
+    let filePath = path.join(UPLOADS_DIR, safeStoredName);
+
+    if (!fs.existsSync(filePath)) {
+      // Try fuzzy search in UPLOADS_DIR
+      const files = fs.readdirSync(UPLOADS_DIR);
+      const matched = files.find(f => f === safeStoredName || f.endsWith(safeStoredName) || safeStoredName.endsWith(f));
+      if (matched) {
+        filePath = path.join(UPLOADS_DIR, matched);
+      }
+    }
 
     if (fs.existsSync(filePath)) {
-      const ext = path.extname(safeStoredName).toLowerCase();
+      const ext = path.extname(filePath).toLowerCase();
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
       res.setHeader('Content-Type', contentType);
       res.setHeader('Content-Disposition', 'inline');
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Accept-Ranges', 'bytes');
       res.removeHeader('X-Frame-Options');
       return res.sendFile(filePath);
     }
