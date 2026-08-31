@@ -58,12 +58,19 @@ const SETTINGS_COLLECTION = 'settings';
 const PROFILE_DOC_ID = 'teacherProfile';
 const SYSTEM_STATE_DOC_ID = 'systemState';
 
-// Utility to sanitize object for Firestore (removes all undefined values)
+// Utility to sanitize object for Firestore (removes all undefined values and guards against 1MB Firestore limit)
 function sanitizeForFirestore<T extends Record<string, any>>(obj: T): Record<string, any> {
   const result: Record<string, any> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (value !== undefined) {
-      if (Array.isArray(value)) {
+      if (key === 'fileUrl' && typeof value === 'string' && value.startsWith('data:') && value.length > 50000) {
+        // Exclude raw base64 data URLs that would exceed Firestore limit
+        result[key] = '';
+      } else if (key === 'previewHtml' && typeof value === 'string' && value.length > 80000) {
+        result[key] = value.slice(0, 80000) + '...';
+      } else if (key === 'content' && typeof value === 'string' && value.length > 20000) {
+        result[key] = value.slice(0, 20000);
+      } else if (Array.isArray(value)) {
         result[key] = value
           .map(item => (typeof item === 'object' && item !== null ? sanitizeForFirestore(item) : item))
           .filter(item => item !== undefined);

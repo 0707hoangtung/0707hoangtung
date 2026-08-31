@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import multer from 'multer';
 import { createServer as createViteServer } from 'vite';
 import { INITIAL_DOCUMENTS, INITIAL_TEACHER_PROFILE } from './src/data/initialData.ts';
 import { DocumentItem, TeacherProfile } from './src/types.ts';
@@ -27,6 +28,29 @@ if (!fs.existsSync(DATA_DIR)) {
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
+
+// Multer storage for direct binary multipart file uploads
+const multerStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, UPLOADS_DIR);
+  },
+  filename: (_req, file, cb) => {
+    let originalName = file.originalname || 'document.bin';
+    try {
+      // Decode utf-8 name properly from headers if needed
+      originalName = Buffer.from(file.originalname, 'latin1').toString('utf8');
+    } catch {}
+    const ext = path.extname(originalName) || '.bin';
+    const safeBase = path.basename(originalName, ext).replace(/[^a-zA-Z0-9_\-\.]/g, '_');
+    const uniqueFileName = `${Date.now()}_${safeBase}${ext}`;
+    cb(null, uniqueFileName);
+  },
+});
+
+const uploadMiddleware = multer({
+  storage: multerStorage,
+  limits: { fileSize: 30 * 1024 * 1024 }, // 30 MB server-side limit
+});
 
 const MIME_TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -249,10 +273,31 @@ app.patch('/api/documents/:id/pin', checkAdminAuth, (req, res) => {
   res.json({ success: true, pinned: doc.pinned, document: doc });
 });
 
-// 8. Upload file handler (Supports base64 data upload)
-app.post('/api/upload', checkAdminAuth, (req, res) => {
+// 8. Upload file handler (Supports direct multipart/form-data upload AND base64 JSON upload)
+app.post('/api/upload', checkAdminAuth, uploadMiddleware.single('file'), (req, res) => {
   try {
-    const { fileName, fileData, fileType } = req.body;
+    // 1. Direct binary multipart file upload (Recommended, handles 1MB - 20MB files fast and safely)
+    if (req.file) {
+      let originalName = req.file.originalname || 'document.bin';
+      try {
+        originalName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+      } catch {}
+
+      const fileUrl = `/uploads/${req.file.filename}`;
+      return res.json({
+        success: true,
+        fileUrl,
+        fileName: originalName,
+        storedFileName: req.file.filename,
+        originalName: originalName,
+        fileSize: req.file.size > 1024 * 1024 
+          ? `${(req.file.size / (1024 * 1024)).toFixed(2)} MB` 
+          : `${Math.round(req.file.size / 1024)} KB`,
+      });
+    }
+
+    // 2. Base64 JSON fallback payload
+    const { fileName, fileData, fileType } = req.body || {};
     if (!fileData || !fileName) {
       return res.status(400).json({ error: 'Thiếu dữ liệu file để tải lên.' });
     }
@@ -267,23 +312,18 @@ app.post('/api/upload', checkAdminAuth, (req, res) => {
     const base64Data = fileData.includes(';base64,') ? fileData.split(';base64,').pop() : fileData;
     const fileBuffer = Buffer.from(base64Data, 'base64');
 
-    // Limit check: 2 MB maximum (2 * 1024 * 1024 bytes)
-    const MAX_ALLOWED_BYTES = 2 * 1024 * 1024;
-    if (fileBuffer.length > MAX_ALLOWED_BYTES) {
-      return res.status(400).json({ 
-        error: `Tệp tin vượt quá dung lượng tối đa 2 MB cho phép (${(fileBuffer.length / (1024 * 1024)).toFixed(2)} MB). Vui lòng chọn tệp nhỏ hơn.` 
-      });
-    }
-
     fs.writeFileSync(filePath, fileBuffer);
 
     const fileUrl = `/uploads/${uniqueFileName}`;
     res.json({
       success: true,
       fileUrl,
-      fileName: fileName, // Return actual original fileName
+      fileName: fileName,
       storedFileName: uniqueFileName,
       originalName: fileName,
+      fileSize: fileBuffer.length > 1024 * 1024
+        ? `${(fileBuffer.length / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.round(fileBuffer.length / 1024)} KB`,
     });
   } catch (err) {
     console.error('File upload error:', err);

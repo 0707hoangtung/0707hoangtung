@@ -19,13 +19,19 @@ function safeSetLocalStorage(key: string, value: string) {
 
 function cleanDocPayload(data: Partial<DocumentItem>, existing?: DocumentItem): DocumentItem {
   let previewHtml = data.previewHtml !== undefined ? data.previewHtml : (existing?.previewHtml || '');
-  if (previewHtml && previewHtml.length > 150000) {
-    previewHtml = previewHtml.slice(0, 150000);
+  if (previewHtml && previewHtml.length > 80000) {
+    previewHtml = previewHtml.slice(0, 80000) + '...';
   }
 
   let content = data.content !== undefined ? data.content : (existing?.content || '');
-  if (content && content.length > 30000) {
-    content = content.slice(0, 30000);
+  if (content && content.length > 20000) {
+    content = content.slice(0, 20000);
+  }
+
+  let fileUrl = data.fileUrl || existing?.fileUrl || '';
+  // Safeguard against raw base64 data bloat in cloud database
+  if (fileUrl.startsWith('data:') && fileUrl.length > 50000) {
+    fileUrl = '';
   }
 
   return {
@@ -40,7 +46,7 @@ function cleanDocPayload(data: Partial<DocumentItem>, existing?: DocumentItem): 
     fileType: data.fileType || existing?.fileType || 'pdf',
     fileName: data.fileName || existing?.fileName || '',
     fileSize: data.fileSize || existing?.fileSize || '',
-    fileUrl: data.fileUrl || existing?.fileUrl || '',
+    fileUrl: fileUrl,
     driveLink: data.driveLink || existing?.driveLink || '',
     description: (data.description !== undefined ? data.description : existing?.description || '').trim(),
     content: content.trim(),
@@ -334,8 +340,48 @@ export const storageService = {
     return newPinned;
   },
 
-  async uploadFile(fileName: string, fileData: string, fileType: string): Promise<{ fileUrl: string; fileName: string }> {
+  async uploadFile(
+    fileOrName: File | string,
+    fileData?: string,
+    fileType?: string
+  ): Promise<{ fileUrl: string; fileName: string; fileSize?: string }> {
     const token = this.getAdminToken();
+
+    // 1. Direct Binary File Upload via FormData (Best & Fastest)
+    if (fileOrName instanceof File) {
+      const file = fileOrName;
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (response.ok) {
+          const resData = await response.json();
+          return {
+            fileUrl: resData.fileUrl,
+            fileName: resData.fileName || file.name,
+            fileSize: resData.fileSize,
+          };
+        }
+      } catch (err) {
+        console.warn('FormData upload error:', err);
+      }
+
+      return {
+        fileUrl: '',
+        fileName: file.name,
+      };
+    }
+
+    // 2. Base64 String Fallback Upload
+    const fileName = typeof fileOrName === 'string' ? fileOrName : 'document.bin';
     try {
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -343,17 +389,22 @@ export const storageService = {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ fileName, fileData, fileType }),
+        body: JSON.stringify({ fileName, fileData: fileData || '', fileType }),
       });
       if (response.ok) {
-        return await response.json();
+        const resData = await response.json();
+        return {
+          fileUrl: resData.fileUrl,
+          fileName: resData.fileName || fileName,
+          fileSize: resData.fileSize,
+        };
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      console.warn('Base64 upload error:', err);
     }
 
     return {
-      fileUrl: fileData,
+      fileUrl: '',
       fileName,
     };
   },

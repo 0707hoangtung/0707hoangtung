@@ -24,19 +24,10 @@ export async function extractDocxContent(fileOrBuffer: File | ArrayBuffer): Prom
         { arrayBuffer },
         {
           // Handle images without bloating the document with megabytes of base64
-          convertImage: mammoth.images.imgElement((element) => {
-            return element.read('base64').then((imageBuffer) => {
-              // Only keep small thumbnail images (< 30KB) inline
-              if (imageBuffer.length < 40000) {
-                return {
-                  src: `data:${element.contentType};base64,${imageBuffer}`,
-                };
-              }
-              // For larger images, replace with clean placeholder indicator
-              return {
-                src: '',
-                alt: '[Hình ảnh trong tài liệu]',
-              };
+          convertImage: mammoth.images.imgElement(() => {
+            return Promise.resolve({
+              src: '',
+              alt: '[Hình ảnh minh họa tài liệu]',
             });
           }),
         }
@@ -45,14 +36,14 @@ export async function extractDocxContent(fileOrBuffer: File | ArrayBuffer): Prom
     ]);
 
     let cleanHtml = htmlResult.value || '';
-    // Safety cap: keep HTML under 150KB
-    if (cleanHtml.length > 150000) {
-      cleanHtml = cleanHtml.slice(0, 150000) + '... (Xem thêm trong tệp tin gốc)';
+    // Safety cap: keep HTML under 50KB
+    if (cleanHtml.length > 50000) {
+      cleanHtml = cleanHtml.slice(0, 50000) + '... (Xem đầy đủ trong tệp tin đính kèm)';
     }
 
     let cleanText = textResult.value || '';
-    if (cleanText.length > 30000) {
-      cleanText = cleanText.slice(0, 30000);
+    if (cleanText.length > 15000) {
+      cleanText = cleanText.slice(0, 15000);
     }
 
     return {

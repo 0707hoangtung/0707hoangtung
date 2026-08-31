@@ -189,25 +189,23 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       }
     }
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64Data = reader.result as string;
-      try {
-        const uploadResult = await storageService.uploadFile(file.name, base64Data, detectedType);
+    try {
+      const uploadResult = await storageService.uploadFile(file);
+      if (uploadResult.fileUrl) {
         setFileUrl(uploadResult.fileUrl);
         setFileName(uploadResult.fileName || file.name);
-      } catch (err) {
-        setFileUrl(base64Data);
+        if (uploadResult.fileSize) {
+          setFileSize(uploadResult.fileSize);
+        }
+      } else {
         setFileName(file.name);
-      } finally {
-        setUploading(false);
       }
-    };
-    reader.onerror = () => {
-      setErrorMsg('Lỗi khi đọc tệp tin. Vui lòng thử lại.');
+    } catch (uploadErr) {
+      console.warn('Upload error:', uploadErr);
+      setFileName(file.name);
+    } finally {
       setUploading(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
