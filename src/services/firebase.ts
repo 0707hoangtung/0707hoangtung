@@ -58,6 +58,25 @@ const SETTINGS_COLLECTION = 'settings';
 const PROFILE_DOC_ID = 'teacherProfile';
 const SYSTEM_STATE_DOC_ID = 'systemState';
 
+// Utility to sanitize object for Firestore (removes all undefined values)
+function sanitizeForFirestore<T extends Record<string, any>>(obj: T): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (value !== undefined) {
+      if (Array.isArray(value)) {
+        result[key] = value
+          .map(item => (typeof item === 'object' && item !== null ? sanitizeForFirestore(item) : item))
+          .filter(item => item !== undefined);
+      } else if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+        result[key] = sanitizeForFirestore(value);
+      } else {
+        result[key] = value;
+      }
+    }
+  }
+  return result;
+}
+
 export const firebaseService = {
   // Real-time synchronization for documents
   subscribeToDocuments(
@@ -69,20 +88,21 @@ export const firebaseService = {
     return onSnapshot(
       q, 
       (snapshot) => {
-        if (snapshot.empty) {
-          onSuccess([]);
-          return;
-        }
         const docs: DocumentItem[] = [];
         snapshot.forEach((snap) => {
-          docs.push(snap.data() as DocumentItem);
+          const data = snap.data() as DocumentItem;
+          if (data && data.id) {
+            docs.push(data);
+          }
         });
         
         // Sort: pinned first, then by createdAt / updatedAt descending
         docs.sort((a, b) => {
           if (a.pinned && !b.pinned) return -1;
           if (!a.pinned && b.pinned) return 1;
-          return new Date(b.createdAt || b.updatedAt || 0).getTime() - new Date(a.createdAt || a.updatedAt || 0).getTime();
+          const timeA = new Date(a.createdAt || a.updatedAt || 0).getTime();
+          const timeB = new Date(b.createdAt || b.updatedAt || 0).getTime();
+          return timeB - timeA;
         });
 
         onSuccess(docs);
@@ -125,12 +145,17 @@ export const firebaseService = {
       }
       const docs: DocumentItem[] = [];
       snap.forEach((d) => {
-        docs.push(d.data() as DocumentItem);
+        const data = d.data() as DocumentItem;
+        if (data && data.id) {
+          docs.push(data);
+        }
       });
       docs.sort((a, b) => {
         if (a.pinned && !b.pinned) return -1;
         if (!a.pinned && b.pinned) return 1;
-        return new Date(b.createdAt || b.updatedAt || 0).getTime() - new Date(a.createdAt || a.updatedAt || 0).getTime();
+        const timeA = new Date(a.createdAt || a.updatedAt || 0).getTime();
+        const timeB = new Date(b.createdAt || b.updatedAt || 0).getTime();
+        return timeB - timeA;
       });
       return docs;
     } catch (err) {
@@ -141,25 +166,37 @@ export const firebaseService = {
 
   // Save or update document
   async saveDocument(document: DocumentItem): Promise<void> {
-    const docRef = doc(db, DOCUMENTS_COLLECTION, document.id);
-    await setDoc(docRef, {
-      ...document,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-    
-    // Mark system as initialized
-    const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
-    await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
+    try {
+      const cleanDoc = sanitizeForFirestore({
+        ...document,
+        updatedAt: new Date().toISOString()
+      });
+
+      const docRef = doc(db, DOCUMENTS_COLLECTION, document.id);
+      await setDoc(docRef, cleanDoc, { merge: true });
+      
+      // Mark system as initialized
+      const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+      await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
+    } catch (err) {
+      console.error('Error saving document to Firestore:', err);
+      throw err;
+    }
   },
 
   // Delete document permanently
   async deleteDocument(id: string): Promise<void> {
-    const docRef = doc(db, DOCUMENTS_COLLECTION, id);
-    await deleteDoc(docRef);
+    try {
+      const docRef = doc(db, DOCUMENTS_COLLECTION, id);
+      await deleteDoc(docRef);
 
-    // Keep initialized flag true so empty document state is respected and never auto-seeded
-    const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
-    await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
+      // Keep initialized flag true so empty document state is respected and never auto-seeded
+      const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+      await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
+    } catch (err) {
+      console.error('Error deleting document from Firestore:', err);
+      throw err;
+    }
   },
 
   // Get Teacher Profile
@@ -178,8 +215,14 @@ export const firebaseService = {
 
   // Save Teacher Profile
   async saveProfile(profile: TeacherProfile): Promise<void> {
-    const profileRef = doc(db, SETTINGS_COLLECTION, PROFILE_DOC_ID);
-    await setDoc(profileRef, profile, { merge: true });
+    try {
+      const cleanProfile = sanitizeForFirestore(profile);
+      const profileRef = doc(db, SETTINGS_COLLECTION, PROFILE_DOC_ID);
+      await setDoc(profileRef, cleanProfile, { merge: true });
+    } catch (err) {
+      console.error('Error saving profile to Firestore:', err);
+      throw err;
+    }
   },
 
   // Initialize seed database only once on fresh deployment

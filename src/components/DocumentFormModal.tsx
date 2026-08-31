@@ -9,7 +9,8 @@ import {
   Save, 
   Paperclip,
   Check,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { DocumentItem, ModuleId, FileType } from '../types';
 import { MODULES } from '../data/modules';
@@ -186,6 +187,10 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) {
+      setErrorMsg('Tệp tin đang được tải lên máy chủ, vui lòng đợi giây lát rồi nhấn lưu lại.');
+      return;
+    }
     if (!title.trim()) {
       setErrorMsg('Vui lòng nhập tên tài liệu hoặc kế hoạch bài dạy.');
       return;
@@ -225,7 +230,8 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       });
       onClose();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Không thể lưu tài liệu. Hãy kiểm tra lại kết nối hoặc mật khẩu.');
+      console.error('Save document error in modal:', err);
+      setErrorMsg(err.message || 'Không thể lưu tài liệu. Hãy kiểm tra lại kết nối hoặc dữ liệu.');
     } finally {
       setIsSaving(false);
     }
@@ -533,11 +539,23 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
             <button
               id="form-submit-save-btn"
               type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#1d62ed] hover:bg-[#1853cc] active:bg-[#1444a7] shadow-sm shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+              disabled={isSaving || uploading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#1d62ed] hover:bg-[#1853cc] active:bg-[#1444a7] shadow-sm shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="w-4 h-4" />
-              <span>{isSaving ? 'Đang lưu...' : editingDoc ? 'Lưu thay đổi' : 'Lưu tài liệu'}</span>
+              {uploading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <span>
+                {uploading
+                  ? 'Đang xử lý tệp...'
+                  : isSaving
+                  ? 'Đang lưu trữ...'
+                  : editingDoc
+                  ? 'Lưu thay đổi'
+                  : 'Lưu tài liệu'}
+              </span>
             </button>
           </div>
 

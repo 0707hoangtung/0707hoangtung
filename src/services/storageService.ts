@@ -9,6 +9,32 @@ const AUTH_TOKEN_KEY = 'hsgv_admin_token';
 const AUTH_USER_KEY = 'hsgv_admin_user';
 const LOCAL_PASSWORD_KEY = 'hsgv_custom_admin_password';
 
+function cleanDocPayload(data: Partial<DocumentItem>, existing?: DocumentItem): DocumentItem {
+  return {
+    id: data.id || existing?.id || `doc-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    title: (data.title || existing?.title || 'Tài liệu mới').trim(),
+    moduleId: data.moduleId || existing?.moduleId || 'giao-an-10',
+    subCategoryId: data.subCategoryId || existing?.subCategoryId || 'ga-toan-10',
+    subCategoryName: data.subCategoryName || existing?.subCategoryName || 'GIÁO ÁN TOÁN 10',
+    grade: data.grade || existing?.grade || (data.moduleId?.includes('10') ? '10' : data.moduleId?.includes('11') ? '11' : data.moduleId?.includes('12') ? '12' : undefined),
+    schoolYear: data.schoolYear || existing?.schoolYear || '2024 - 2025',
+    semester: data.semester || existing?.semester || 'Cả năm',
+    fileType: data.fileType || existing?.fileType || 'pdf',
+    fileName: data.fileName || existing?.fileName || '',
+    fileSize: data.fileSize || existing?.fileSize || '',
+    fileUrl: data.fileUrl || existing?.fileUrl || '',
+    driveLink: data.driveLink || existing?.driveLink || '',
+    description: data.description || existing?.description || '',
+    content: data.content || existing?.content || '',
+    previewHtml: data.previewHtml || existing?.previewHtml || '',
+    pinned: data.pinned !== undefined ? Boolean(data.pinned) : Boolean(existing?.pinned),
+    tags: Array.isArray(data.tags) ? data.tags : existing?.tags || [],
+    createdAt: existing?.createdAt || data.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    author: data.author || existing?.author || 'Thầy Hoàng Tùng',
+  };
+}
+
 export const storageService = {
   // Check admin session
   isAdminLoggedIn(): boolean {
@@ -172,35 +198,13 @@ export const storageService = {
   },
 
   async addDocument(docData: Partial<DocumentItem>): Promise<DocumentItem> {
-    const newDoc: DocumentItem = {
-      id: docData.id || `doc-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
-      title: docData.title || 'Tài liệu mới',
-      moduleId: docData.moduleId || 'giao-an-10',
-      subCategoryId: docData.subCategoryId || 'ga-toan-10',
-      subCategoryName: docData.subCategoryName || 'GIÁO ÁN TOÁN 10',
-      grade: docData.grade,
-      schoolYear: docData.schoolYear || '2024 - 2025',
-      semester: docData.semester || 'Cả năm',
-      fileType: docData.fileType || 'pdf',
-      fileName: docData.fileName,
-      fileSize: docData.fileSize || '1.0 MB',
-      fileUrl: docData.fileUrl,
-      driveLink: docData.driveLink,
-      description: docData.description,
-      content: docData.content,
-      previewHtml: docData.previewHtml,
-      pinned: docData.pinned || false,
-      tags: docData.tags || [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      author: docData.author || 'Thầy Hoàng Tùng',
-    };
+    const newDoc = cleanDocPayload(docData);
 
-    // 1. Sync to Firebase Firestore
+    // 1. Sync to Firebase Firestore (Primary storage)
     try {
       await firebaseService.saveDocument(newDoc);
     } catch (err) {
-      console.warn('Failed to save to Firestore directly, will sync through server/cache:', err);
+      console.error('Failed to save to Firestore directly:', err);
     }
 
     // 2. Also send to Express backend
@@ -215,7 +219,7 @@ export const storageService = {
         body: JSON.stringify(newDoc),
       });
     } catch (err) {
-      // ignore
+      console.warn('Backend server save warning:', err);
     }
 
     // 3. Update local cache
@@ -232,28 +236,13 @@ export const storageService = {
     const docs: DocumentItem[] = cached ? JSON.parse(cached) : INITIAL_DOCUMENTS;
     const existing = docs.find(d => d.id === id);
 
-    const updatedDoc: DocumentItem = existing 
-      ? { ...existing, ...updates, updatedAt: new Date().toISOString() }
-      : {
-          id,
-          title: updates.title || 'Tài liệu',
-          moduleId: updates.moduleId || 'giao-an-10',
-          subCategoryId: updates.subCategoryId || 'ga-toan-10',
-          subCategoryName: updates.subCategoryName || 'GIÁO ÁN TOÁN 10',
-          schoolYear: updates.schoolYear || '2024 - 2025',
-          fileType: updates.fileType || 'pdf',
-          author: updates.author || 'Thầy Hoàng Tùng',
-          tags: updates.tags || [],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          ...updates,
-        };
+    const updatedDoc = cleanDocPayload({ ...updates, id }, existing);
 
     // 1. Save to Firebase Firestore
     try {
       await firebaseService.saveDocument(updatedDoc);
     } catch (err) {
-      console.warn('Failed to update in Firestore directly:', err);
+      console.error('Failed to update in Firestore directly:', err);
     }
 
     // 2. Send to Express backend
@@ -267,8 +256,8 @@ export const storageService = {
         },
         body: JSON.stringify(updatedDoc),
       });
-    } catch {
-      // ignore
+    } catch (err) {
+      console.warn('Backend server update warning:', err);
     }
 
     // 3. Update local cache
