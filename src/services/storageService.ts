@@ -9,7 +9,25 @@ const AUTH_TOKEN_KEY = 'hsgv_admin_token';
 const AUTH_USER_KEY = 'hsgv_admin_user';
 const LOCAL_PASSWORD_KEY = 'hsgv_custom_admin_password';
 
+function safeSetLocalStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (err) {
+    console.warn(`LocalStorage write skipped for ${key} due to quota limit:`, err);
+  }
+}
+
 function cleanDocPayload(data: Partial<DocumentItem>, existing?: DocumentItem): DocumentItem {
+  let previewHtml = data.previewHtml !== undefined ? data.previewHtml : (existing?.previewHtml || '');
+  if (previewHtml && previewHtml.length > 150000) {
+    previewHtml = previewHtml.slice(0, 150000);
+  }
+
+  let content = data.content !== undefined ? data.content : (existing?.content || '');
+  if (content && content.length > 30000) {
+    content = content.slice(0, 30000);
+  }
+
   return {
     id: data.id || existing?.id || `doc-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
     title: (data.title || existing?.title || 'Tài liệu mới').trim(),
@@ -24,9 +42,9 @@ function cleanDocPayload(data: Partial<DocumentItem>, existing?: DocumentItem): 
     fileSize: data.fileSize || existing?.fileSize || '',
     fileUrl: data.fileUrl || existing?.fileUrl || '',
     driveLink: data.driveLink || existing?.driveLink || '',
-    description: data.description || existing?.description || '',
-    content: data.content || existing?.content || '',
-    previewHtml: data.previewHtml || existing?.previewHtml || '',
+    description: (data.description !== undefined ? data.description : existing?.description || '').trim(),
+    content: content.trim(),
+    previewHtml: previewHtml || '',
     pinned: data.pinned !== undefined ? Boolean(data.pinned) : Boolean(existing?.pinned),
     tags: Array.isArray(data.tags) ? data.tags : existing?.tags || [],
     createdAt: existing?.createdAt || data.createdAt || new Date().toISOString(),
@@ -119,7 +137,7 @@ export const storageService = {
   subscribeDocuments(onDocsReceived: (docs: DocumentItem[]) => void): Unsubscribe {
     return firebaseService.subscribeToDocuments(
       (docs) => {
-        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs));
+        safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(docs));
         onDocsReceived(docs);
       },
       (err) => {
@@ -140,7 +158,7 @@ export const storageService = {
   subscribeProfile(onProfileReceived: (prof: TeacherProfile) => void): Unsubscribe {
     return firebaseService.subscribeToProfile(
       (prof) => {
-        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(prof));
+        safeSetLocalStorage(LOCAL_PROFILE_KEY, JSON.stringify(prof));
         onProfileReceived(prof);
       },
       (err) => {
@@ -167,7 +185,7 @@ export const storageService = {
       
       // 2. Fetch current Firestore documents
       const firestoreDocs = await firebaseService.getDocuments();
-      localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(firestoreDocs));
+      safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(firestoreDocs));
       return { documents: firestoreDocs, isOffline: false };
     } catch (err) {
       console.warn('Firestore direct fetch error, trying local cache/server:', err);
@@ -178,7 +196,7 @@ export const storageService = {
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data.documents)) {
-          localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(data.documents));
+          safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(data.documents));
           return { documents: data.documents, isOffline: false };
         }
       }
@@ -226,7 +244,7 @@ export const storageService = {
     const cached = localStorage.getItem(LOCAL_DOCS_KEY);
     const docs: DocumentItem[] = cached ? JSON.parse(cached) : [];
     const updated = [newDoc, ...docs.filter(d => d.id !== newDoc.id)];
-    localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(updated));
+    safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(updated));
 
     return newDoc;
   },
@@ -267,7 +285,7 @@ export const storageService = {
     } else {
       docs.unshift(updatedDoc);
     }
-    localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs));
+    safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(docs));
 
     return updatedDoc;
   },
@@ -295,7 +313,7 @@ export const storageService = {
     const cached = localStorage.getItem(LOCAL_DOCS_KEY);
     if (cached) {
       const docs: DocumentItem[] = JSON.parse(cached);
-      localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs.filter(d => d.id !== id)));
+      safeSetLocalStorage(LOCAL_DOCS_KEY, JSON.stringify(docs.filter(d => d.id !== id)));
     }
 
     return true;
