@@ -265,7 +265,17 @@ app.post('/api/upload', checkAdminAuth, (req, res) => {
 
     // If fileData is base64 string
     const base64Data = fileData.includes(';base64,') ? fileData.split(';base64,').pop() : fileData;
-    fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+    const fileBuffer = Buffer.from(base64Data, 'base64');
+
+    // Limit check: 2 MB maximum (2 * 1024 * 1024 bytes)
+    const MAX_ALLOWED_BYTES = 2 * 1024 * 1024;
+    if (fileBuffer.length > MAX_ALLOWED_BYTES) {
+      return res.status(400).json({ 
+        error: `Tệp tin vượt quá dung lượng tối đa 2 MB cho phép (${(fileBuffer.length / (1024 * 1024)).toFixed(2)} MB). Vui lòng chọn tệp nhỏ hơn.` 
+      });
+    }
+
+    fs.writeFileSync(filePath, fileBuffer);
 
     const fileUrl = `/uploads/${uniqueFileName}`;
     res.json({

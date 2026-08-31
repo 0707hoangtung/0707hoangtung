@@ -120,17 +120,42 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
     }
   };
 
-  // File upload handler with full Docx & PDF parsing
+  // Academic year options for multi-year management
+  const ACADEMIC_YEARS = [
+    '2026 - 2027',
+    '2025 - 2026',
+    '2024 - 2025',
+    '2023 - 2024',
+    '2022 - 2023',
+    '2021 - 2022',
+    '2020 - 2021',
+  ];
+
+  // File upload handler with 2MB limit validation and full Docx & PDF parsing
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    setErrorMsg(null);
+
+    // Limit check: 2 MB
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB in bytes
+    if (file.size > MAX_FILE_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setErrorMsg(
+        `Tệp "${file.name}" có dung lượng ${sizeMB} MB vượt quá giới hạn 2 MB cho phép. Vui lòng chọn tệp nhỏ hơn 2 MB để đảm bảo lưu trữ an toàn lâu dài hoặc gắn liên kết Google Drive.`
+      );
+      // Reset input value so user can select another file
+      e.target.value = '';
+      return;
+    }
 
     setUploading(true);
     setFileName(file.name);
 
     // Format file size
     const sizeKB = Math.round(file.size / 1024);
-    const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+    const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(2)} MB` : `${sizeKB} KB`;
     setFileSize(sizeStr);
 
     // Detect exact type
@@ -339,13 +364,21 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Năm học
               </label>
-              <input
-                type="text"
-                value={schoolYear}
-                onChange={(e) => setSchoolYear(e.target.value)}
-                placeholder="2024 - 2025"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-sm text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  list="school-years-list"
+                  value={schoolYear}
+                  onChange={(e) => setSchoolYear(e.target.value)}
+                  placeholder="2024 - 2025"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-sm text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none"
+                />
+                <datalist id="school-years-list">
+                  {ACADEMIC_YEARS.map((yr) => (
+                    <option key={yr} value={yr} />
+                  ))}
+                </datalist>
+              </div>
             </div>
 
             <div>
@@ -387,7 +420,9 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Đính kèm tệp tin & Liên kết trực tuyến
               </span>
-              <span className="text-[11px] text-slate-400">PDF, Word, Excel, PPTX hoặc Drive</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
+                Tối đa 2 MB / tệp
+              </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -395,10 +430,10 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               <div className="relative">
                 <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-[#374355] hover:border-[#3b82f6] rounded-xl bg-[#181d26] cursor-pointer transition-colors group">
                   <Upload className="w-6 h-6 text-slate-400 group-hover:text-blue-400 mb-1 transition-colors" />
-                  <span className="text-xs font-medium text-slate-200 text-center">
+                  <span className="text-xs font-medium text-slate-200 text-center line-clamp-1">
                     {uploading ? 'Đang xử lý tệp...' : fileName ? fileName : 'Chọn hoặc kéo thả tệp tại đây'}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">Tối đa 50MB</span>
+                  <span className="text-[10px] text-slate-400 mt-0.5">Dung lượng ≤ 2 MB (Word, PDF, Excel, PPTX)</span>
                   <input
                     type="file"
                     onChange={handleFileUpload}

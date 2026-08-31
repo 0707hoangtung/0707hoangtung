@@ -53,10 +53,28 @@ export const DocumentList: React.FC<DocumentListProps> = ({
   onClearFilters,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [schoolYearFilter, setSchoolYearFilter] = useState<string>('all');
   const [gradeFilter, setGradeFilter] = useState<string>('all');
   const [semesterFilter, setSemesterFilter] = useState<string>('all');
   const [fileTypeFilter, setFileTypeFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'date-desc' | 'date-asc' | 'title' | 'pinned'>('date-desc');
+
+  // Extract all distinct school years from documents for multi-year management
+  const availableSchoolYears = useMemo(() => {
+    const years = new Set<string>();
+    years.add('2026 - 2027');
+    years.add('2025 - 2026');
+    years.add('2024 - 2025');
+    years.add('2023 - 2024');
+    years.add('2022 - 2023');
+    years.add('2021 - 2022');
+    documents.forEach((d) => {
+      if (d.schoolYear && d.schoolYear.trim()) {
+        years.add(d.schoolYear.trim());
+      }
+    });
+    return Array.from(years).sort().reverse();
+  }, [documents]);
 
   // Find active module metadata
   const activeModule = useMemo(() => {
@@ -83,6 +101,11 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         // Subcategory filter
         if (selectedSubCategoryId !== 'all') {
           if (doc.subCategoryId !== selectedSubCategoryId) return false;
+        }
+
+        // School Year filter
+        if (schoolYearFilter !== 'all') {
+          if (doc.schoolYear && doc.schoolYear !== schoolYearFilter) return false;
         }
 
         // Grade filter
@@ -136,6 +159,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
     documents,
     selectedModuleId,
     selectedSubCategoryId,
+    schoolYearFilter,
     gradeFilter,
     semesterFilter,
     fileTypeFilter,
@@ -228,6 +252,21 @@ export const DocumentList: React.FC<DocumentListProps> = ({
           
           <div className="flex flex-wrap items-center gap-2">
             
+            {/* School Year Filter */}
+            <select
+              id="filter-schoolyear-select"
+              value={schoolYearFilter}
+              onChange={(e) => setSchoolYearFilter(e.target.value)}
+              className="bg-[#222834] hover:bg-[#28313f] text-slate-200 font-medium px-3 py-1.5 rounded-xl border border-[#374355] outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+            >
+              <option value="all">Tất cả Năm học</option>
+              {availableSchoolYears.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+
             {/* Grade Filter */}
             <select
               id="filter-grade-select"
@@ -270,9 +309,10 @@ export const DocumentList: React.FC<DocumentListProps> = ({
             </select>
 
             {/* Clear filters button if active */}
-            {(gradeFilter !== 'all' || semesterFilter !== 'all' || fileTypeFilter !== 'all' || searchQuery) && (
+            {(schoolYearFilter !== 'all' || gradeFilter !== 'all' || semesterFilter !== 'all' || fileTypeFilter !== 'all' || searchQuery) && (
               <button
                 onClick={() => {
+                  setSchoolYearFilter('all');
                   setGradeFilter('all');
                   setSemesterFilter('all');
                   setFileTypeFilter('all');
