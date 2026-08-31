@@ -1,0 +1,6 @@
+{
+  "name": "HỒ SƠ CÁ NHÂN GIÁO VIÊN",
+  "description": "Hệ thống quản lý và lưu trữ hồ sơ, giáo án Toán 10-11-12, kế hoạch giáo dục và tài liệu giảng dạy chuyên nghiệp cho giáo viên.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
