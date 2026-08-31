@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "DocumentItem": {
+      "title": "DocumentItem",
+      "description": "Educational document, lesson plan, exam, or reference material",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "moduleId": { "type": "string" },
+        "subCategoryId": { "type": "string" },
+        "subCategoryName": { "type": "string" },
+        "grade": { "type": "string" },
+        "schoolYear": { "type": "string" },
+        "semester": { "type": "string" },
+        "fileType": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileSize": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "driveLink": { "type": "string" },
+        "description": { "type": "string" },
+        "content": { "type": "string" },
+        "previewHtml": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "author": { "type": "string" }
+      },
+      "required": ["id", "title", "moduleId", "subCategoryId", "subCategoryName", "schoolYear", "fileType", "author"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Teacher profile information and metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "school": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "homeroomClass": { "type": "string" }
+      },
+      "required": ["name", "title", "subject", "school", "academicYear"]
+    }
+  },
+  "firestore": {
+    "/documents/{documentId}": {
+      "schema": "DocumentItem",
+      "description": "Collection of all curriculum lesson plans and documents"
+    },
+    "/settings/{settingId}": {
+      "schema": "TeacherProfile",
+      "description": "Global teacher settings and profile"
+    }
+  }
+}

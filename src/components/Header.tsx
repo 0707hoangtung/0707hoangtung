@@ -10,7 +10,9 @@ import {
   Menu,
   Download,
   RotateCcw,
-  KeyRound
+  KeyRound,
+  Cloud,
+  CloudCheck
 } from 'lucide-react';
 import { TeacherProfile } from '../types';
 
@@ -106,15 +108,19 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Right: Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             
-            {/* Sync / Storage Status indicator */}
+            {/* Cloud Sync Status indicator */}
             <div 
               onClick={onOpenBackupModal}
-              title={isOffline ? 'Đang dùng bộ nhớ cục bộ' : 'Đã kết nối và lưu trữ trực tuyến vĩnh viễn'}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#222834] text-slate-300 hover:bg-[#28313f] cursor-pointer transition-colors border border-[#374355]"
+              title={isOffline ? 'Đang dùng bộ nhớ cục bộ ngoại tuyến' : 'Đang kết nối & Đồng bộ đám mây Firebase mọi nơi, thời gian thực'}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#222834] text-slate-200 hover:bg-[#28313f] hover:text-white cursor-pointer transition-all border border-[#374355] shadow-xs"
             >
               <span className={`w-2 h-2 rounded-full ${isOffline ? 'bg-amber-500' : 'bg-emerald-400 animate-pulse'}`} />
-              <Database className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden lg:inline">{isOffline ? 'Ngoại tuyến' : 'Lưu trữ online'}</span>
+              {isOffline ? (
+                <Cloud className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <CloudCheck className="w-4 h-4 text-emerald-400" />
+              )}
+              <span className="hidden lg:inline">{isOffline ? 'Ngoại tuyến' : 'Đồng bộ đám mây'}</span>
             </div>
 
             {/* Add Document Button */}

@@ -53,7 +53,7 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Initial Data Fetch
+  // Initial Data Fetch & Real-time Cloud Sync
   const loadData = useCallback(async () => {
     try {
       const docResult = await storageService.getDocuments();
@@ -72,21 +72,33 @@ export default function App() {
   useEffect(() => {
     loadData();
 
+    // Subscribe to real-time updates from Firebase Firestore across all devices
+    const unsubDocs = storageService.subscribeDocuments((liveDocs) => {
+      setDocuments(liveDocs);
+      setIsOffline(!navigator.onLine);
+    });
+
+    const unsubProfile = storageService.subscribeProfile((liveProfile) => {
+      setProfile(liveProfile);
+    });
+
     // Listen for online/offline events
     const handleOnline = () => {
       setIsOffline(false);
-      addToast('Đã kết nối lại Internet - Dữ liệu đã đồng bộ', 'info');
+      addToast('Đã kết nối trực tuyến - Đồng bộ dữ liệu Firebase thời gian thực', 'info');
       loadData();
     };
     const handleOffline = () => {
       setIsOffline(true);
-      addToast('Mất kết nối mạng - Chuyển sang chế độ lưu trữ ngoại tuyến', 'info');
+      addToast('Mất kết nối mạng - Đang dùng bộ nhớ đệm ngoại tuyến', 'info');
     };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      unsubDocs();
+      unsubProfile();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
