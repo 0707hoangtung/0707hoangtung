@@ -67,9 +67,12 @@ function loadDatabase(): DatabaseSchema {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const data = JSON.parse(raw);
-      if (Array.isArray(data.documents) && data.documents.length > 0) {
+      if (Array.isArray(data.documents)) {
         if (!data.adminPassword) {
           data.adminPassword = DEFAULT_ADMIN_PASSWORD;
+        }
+        if (!data.profile) {
+          data.profile = INITIAL_TEACHER_PROFILE;
         }
         return data;
       }

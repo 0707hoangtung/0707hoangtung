@@ -56,6 +56,7 @@ if (typeof window !== 'undefined') {
 const DOCUMENTS_COLLECTION = 'documents';
 const SETTINGS_COLLECTION = 'settings';
 const PROFILE_DOC_ID = 'teacherProfile';
+const SYSTEM_STATE_DOC_ID = 'systemState';
 
 export const firebaseService = {
   // Real-time synchronization for documents
@@ -145,12 +146,20 @@ export const firebaseService = {
       ...document,
       updatedAt: new Date().toISOString()
     }, { merge: true });
+    
+    // Mark system as initialized
+    const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+    await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
   },
 
-  // Delete document
+  // Delete document permanently
   async deleteDocument(id: string): Promise<void> {
     const docRef = doc(db, DOCUMENTS_COLLECTION, id);
     await deleteDoc(docRef);
+
+    // Keep initialized flag true so empty document state is respected and never auto-seeded
+    const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+    await setDoc(stateRef, { isInitialized: true, lastUpdated: new Date().toISOString() }, { merge: true });
   },
 
   // Get Teacher Profile
@@ -173,26 +182,33 @@ export const firebaseService = {
     await setDoc(profileRef, profile, { merge: true });
   },
 
-  // Initialize seed database if completely empty in Firestore
+  // Initialize seed database only once on fresh deployment
   async seedInitialDataIfEmpty(): Promise<boolean> {
     try {
+      const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+      const stateSnap = await getDoc(stateRef);
+      if (stateSnap.exists() && stateSnap.data()?.isInitialized) {
+        // Already initialized previously; do not restore deleted documents
+        return false;
+      }
+
       const snap = await getDocs(collection(db, DOCUMENTS_COLLECTION));
       if (snap.empty) {
-        console.log('Database is empty on Firebase. Seeding initial lesson plans & documents...');
+        console.log('Fresh setup detected. Initializing default documents...');
         for (const item of INITIAL_DOCUMENTS) {
           await setDoc(doc(db, DOCUMENTS_COLLECTION, item.id), item);
         }
         await setDoc(doc(db, SETTINGS_COLLECTION, PROFILE_DOC_ID), INITIAL_TEACHER_PROFILE);
-        return true;
       }
-      return false;
+      await setDoc(stateRef, { isInitialized: true, initializedAt: new Date().toISOString() });
+      return true;
     } catch (err) {
       console.warn('Failed to seed initial data to Firestore:', err);
       return false;
     }
   },
 
-  // Reset/restore sample data on Firebase
+  // Reset/restore sample data on Firebase (only when user explicitly clicks Restore)
   async restoreSampleData(): Promise<void> {
     const snap = await getDocs(collection(db, DOCUMENTS_COLLECTION));
     for (const d of snap.docs) {
@@ -202,5 +218,7 @@ export const firebaseService = {
       await setDoc(doc(db, DOCUMENTS_COLLECTION, item.id), item);
     }
     await setDoc(doc(db, SETTINGS_COLLECTION, PROFILE_DOC_ID), INITIAL_TEACHER_PROFILE);
+    const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
+    await setDoc(stateRef, { isInitialized: true, restoredAt: new Date().toISOString() });
   }
 };

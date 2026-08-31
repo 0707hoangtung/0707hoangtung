@@ -93,30 +93,18 @@ export const storageService = {
   subscribeDocuments(onDocsReceived: (docs: DocumentItem[]) => void): Unsubscribe {
     return firebaseService.subscribeToDocuments(
       (docs) => {
-        if (docs.length === 0) {
-          // If firestore is empty, seed initial data
-          firebaseService.seedInitialDataIfEmpty().then((seeded) => {
-            if (!seeded) {
-              localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(INITIAL_DOCUMENTS));
-              onDocsReceived(INITIAL_DOCUMENTS);
-            }
-          });
-        } else {
-          localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs));
-          onDocsReceived(docs);
-        }
+        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs));
+        onDocsReceived(docs);
       },
       (err) => {
         console.warn('Firestore subscription offline/failed, using local storage cache:', err);
         const cached = localStorage.getItem(LOCAL_DOCS_KEY);
-        if (cached) {
+        if (cached !== null) {
           try {
             onDocsReceived(JSON.parse(cached));
           } catch {
-            onDocsReceived(INITIAL_DOCUMENTS);
+            onDocsReceived([]);
           }
-        } else {
-          onDocsReceived(INITIAL_DOCUMENTS);
         }
       }
     );
@@ -148,17 +136,13 @@ export const storageService = {
   // Documents API
   async getDocuments(): Promise<{ documents: DocumentItem[]; isOffline: boolean }> {
     try {
-      // 1. Try Firebase Firestore directly
-      const firestoreDocs = await firebaseService.getDocuments();
-      if (firestoreDocs && firestoreDocs.length > 0) {
-        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(firestoreDocs));
-        return { documents: firestoreDocs, isOffline: false };
-      }
-      
-      // If Firestore is empty, seed it with INITIAL_DOCUMENTS
+      // 1. Ensure initial seed happened if first launch ever
       await firebaseService.seedInitialDataIfEmpty();
-      localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(INITIAL_DOCUMENTS));
-      return { documents: INITIAL_DOCUMENTS, isOffline: false };
+      
+      // 2. Fetch current Firestore documents
+      const firestoreDocs = await firebaseService.getDocuments();
+      localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(firestoreDocs));
+      return { documents: firestoreDocs, isOffline: false };
     } catch (err) {
       console.warn('Firestore direct fetch error, trying local cache/server:', err);
     }
@@ -167,23 +151,24 @@ export const storageService = {
       const response = await fetch('/api/documents');
       if (response.ok) {
         const data = await response.json();
-        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(data.documents));
-        return { documents: data.documents, isOffline: false };
+        if (Array.isArray(data.documents)) {
+          localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(data.documents));
+          return { documents: data.documents, isOffline: false };
+        }
       }
     } catch {
       // ignore
     }
 
     const cached = localStorage.getItem(LOCAL_DOCS_KEY);
-    if (cached) {
+    if (cached !== null) {
       try {
         return { documents: JSON.parse(cached), isOffline: true };
       } catch {
         // ignore
       }
     }
-    localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(INITIAL_DOCUMENTS));
-    return { documents: INITIAL_DOCUMENTS, isOffline: true };
+    return { documents: [], isOffline: true };
   },
 
   async addDocument(docData: Partial<DocumentItem>): Promise<DocumentItem> {
