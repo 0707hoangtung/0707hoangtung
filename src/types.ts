@@ -38,6 +38,7 @@ export interface DocumentItem {
   fileName?: string;
   fileSize?: string;
   fileUrl?: string; // base64 data url or hosted link
+  fileId?: string; // cloud firestore binary file storage identifier
   driveLink?: string; // Google drive or onedrive link
   description?: string;
   content?: string; // markdown or detailed note/outline

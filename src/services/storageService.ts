@@ -345,17 +345,25 @@ export const storageService = {
     fileOrName: File | string,
     fileData?: string,
     fileType?: string
-  ): Promise<{ fileUrl: string; fileName: string; fileSize?: string; buffer?: ArrayBuffer }> {
+  ): Promise<{ fileUrl: string; fileName: string; fileSize?: string; buffer?: ArrayBuffer; fileId?: string }> {
     const token = this.getAdminToken();
 
-    // 1. Direct Binary File Upload via FormData (Best & Fastest)
+    // 1. Direct Binary File Upload via FormData + Cloud Firestore Binary Storage
     if (fileOrName instanceof File) {
       const file = fileOrName;
       let arrayBuf: ArrayBuffer | null = null;
+      const fileId = `file_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
       try {
         arrayBuf = await file.arrayBuffer();
-        // Pre-cache in IndexedDB by file name
+        // 1a. Pre-cache in IndexedDB by multiple keys for instant access
         await localFileCache.saveFile(file.name, arrayBuf);
+        await localFileCache.saveFile(fileId, arrayBuf);
+
+        // 1b. Save to Cloud Firestore binary chunk storage (accessible in all tabs and devices)
+        firebaseService.saveFileBlob(fileId, arrayBuf, file.name, file.type || 'application/pdf').catch(err => {
+          console.warn('Firestore cloud blob save background notice:', err);
+        });
       } catch (err) {
         console.warn('Pre-cache arrayBuffer error:', err);
       }
@@ -383,21 +391,29 @@ export const storageService = {
             fileName: resData.fileName || file.name,
             fileSize: resData.fileSize,
             buffer: arrayBuf || undefined,
+            fileId,
           };
         }
       } catch (err) {
-        console.warn('FormData upload error:', err);
+        console.warn('FormData upload server notice (using Cloud storage):', err);
       }
+
+      // Calculate readable size if server wasn't reached
+      const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+      const readableSize = `${sizeInMB} MB`;
 
       return {
         fileUrl: '',
         fileName: file.name,
+        fileSize: readableSize,
         buffer: arrayBuf || undefined,
+        fileId,
       };
     }
 
     // 2. Base64 String Fallback Upload
     const fileName = typeof fileOrName === 'string' ? fileOrName : 'document.bin';
+    const fileId = `file_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     try {
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -413,20 +429,24 @@ export const storageService = {
           fileUrl: resData.fileUrl,
           fileName: resData.fileName || fileName,
           fileSize: resData.fileSize,
+          fileId,
         };
       }
     } catch (err) {
-      console.warn('Base64 upload error:', err);
+      console.warn('Base64 upload notice:', err);
     }
 
     return {
       fileUrl: '',
       fileName,
+      fileId,
     };
   },
 
-  async cacheDocumentBuffer(docId: string, fileName: string, fileUrl: string, buffer: ArrayBuffer): Promise<void> {
+  async cacheDocumentBuffer(docId: string, fileName?: string, fileUrl?: string, buffer?: ArrayBuffer, fileId?: string): Promise<void> {
+    if (!buffer || buffer.byteLength === 0) return;
     if (docId) await localFileCache.saveFile(docId, buffer);
+    if (fileId) await localFileCache.saveFile(fileId, buffer);
     if (fileName) await localFileCache.saveFile(fileName, buffer);
     if (fileUrl) await localFileCache.saveFile(fileUrl, buffer);
   },
@@ -437,38 +457,48 @@ export const storageService = {
     // 1. Check local IndexedDB cache
     if (doc.id) {
       const buf = await localFileCache.getFile(doc.id);
-      if (buf) return buf;
+      if (buf && buf.byteLength > 0) return buf;
+    }
+    if (doc.fileId) {
+      const buf = await localFileCache.getFile(doc.fileId);
+      if (buf && buf.byteLength > 0) return buf;
     }
     if (doc.fileUrl) {
       const buf = await localFileCache.getFile(doc.fileUrl);
-      if (buf) return buf;
+      if (buf && buf.byteLength > 0) return buf;
     }
     if (doc.fileName) {
       const buf = await localFileCache.getFile(doc.fileName);
-      if (buf) return buf;
+      if (buf && buf.byteLength > 0) return buf;
     }
 
-    // 2. Check if fileUrl is base64 data
-    if (doc.fileUrl && doc.fileUrl.startsWith('data:')) {
+    // 2. Retrieve binary file directly from Cloud Firestore Binary Storage (Universal cross-tab/cross-device)
+    if (doc.fileId) {
       try {
-        const base64 = doc.fileUrl.split(';base64,')[1];
-        if (base64) {
-          const binaryStr = window.atob(base64);
-          const len = binaryStr.length;
-          const bytes = new Uint8Array(len);
-          for (let i = 0; i < len; i++) {
-            bytes[i] = binaryStr.charCodeAt(i);
-          }
-          const buf = bytes.buffer;
-          await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf);
-          return buf;
+        const cloudBlob = await firebaseService.getFileBlob(doc.fileId);
+        if (cloudBlob && cloudBlob.buffer && cloudBlob.buffer.byteLength > 0) {
+          await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, cloudBlob.buffer, doc.fileId);
+          return cloudBlob.buffer;
         }
       } catch (err) {
-        console.warn('Base64 decode error:', err);
+        console.warn('Error fetching cloud blob by fileId:', err);
       }
     }
 
-    // 3. Try fetching from server
+    // Try cloud blob lookup by document ID
+    if (doc.id) {
+      try {
+        const cloudBlob = await firebaseService.getFileBlob(doc.id);
+        if (cloudBlob && cloudBlob.buffer && cloudBlob.buffer.byteLength > 0) {
+          await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, cloudBlob.buffer, doc.fileId);
+          return cloudBlob.buffer;
+        }
+      } catch (err) {
+        console.warn('Error fetching cloud blob by docId:', err);
+      }
+    }
+
+    // 3. Try fetching from server API or static uploads
     if (doc.fileUrl && (doc.fileUrl.startsWith('/uploads/') || doc.fileUrl.startsWith('/api/preview-file/'))) {
       const safeStoredName = doc.fileUrl.replace('/uploads/', '').replace('/api/preview-file/', '');
       const fetchUrls = [
@@ -483,13 +513,38 @@ export const storageService = {
           if (res.ok) {
             const buf = await res.arrayBuffer();
             if (buf && buf.byteLength > 0) {
-              await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf);
+              await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf, doc.fileId);
+              // Background sync to Cloud Firestore so all other tabs get it without server dependency
+              if (doc.id || doc.fileId) {
+                const targetFileId = doc.fileId || doc.id;
+                firebaseService.saveFileBlob(targetFileId, buf, doc.fileName || `${doc.title}.pdf`, 'application/pdf').catch(() => {});
+              }
               return buf;
             }
           }
         } catch {
           // try next URL
         }
+      }
+    }
+
+    // 4. Check if fileUrl is base64 data
+    if (doc.fileUrl && doc.fileUrl.startsWith('data:')) {
+      try {
+        const base64 = doc.fileUrl.split(';base64,')[1];
+        if (base64) {
+          const binaryStr = window.atob(base64);
+          const len = binaryStr.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+          }
+          const buf = bytes.buffer;
+          await this.cacheDocumentBuffer(doc.id, doc.fileName, doc.fileUrl, buf, doc.fileId);
+          return buf;
+        }
+      } catch (err) {
+        console.warn('Base64 decode error:', err);
       }
     }
 

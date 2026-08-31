@@ -55,8 +55,32 @@ if (typeof window !== 'undefined') {
 
 const DOCUMENTS_COLLECTION = 'documents';
 const SETTINGS_COLLECTION = 'settings';
+const FILE_BLOBS_COLLECTION = 'fileBlobs';
 const PROFILE_DOC_ID = 'teacherProfile';
 const SYSTEM_STATE_DOC_ID = 'systemState';
+
+// Safe fast conversions between ArrayBuffer and Base64
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  const len = bytes.byteLength;
+  const CHUNK_SIZE = 0x8000;
+  for (let i = 0; i < len; i += CHUNK_SIZE) {
+    const chunk = bytes.subarray(i, Math.min(i + CHUNK_SIZE, len));
+    binary += String.fromCharCode.apply(null, chunk as unknown as number[]);
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64: string): ArrayBuffer {
+  const binaryString = atob(base64);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
 
 // Utility to sanitize object for Firestore (removes all undefined values and guards against 1MB Firestore limit)
 function sanitizeForFirestore<T extends Record<string, any>>(obj: T): Record<string, any> {
@@ -274,5 +298,104 @@ export const firebaseService = {
     await setDoc(doc(db, SETTINGS_COLLECTION, PROFILE_DOC_ID), INITIAL_TEACHER_PROFILE);
     const stateRef = doc(db, SETTINGS_COLLECTION, SYSTEM_STATE_DOC_ID);
     await setDoc(stateRef, { isInitialized: true, restoredAt: new Date().toISOString() });
+  },
+
+  // Save binary file into Firestore chunks (allowing any PDF/Docx to sync to cloud across all devices/tabs)
+  async saveFileBlob(fileId: string, buffer: ArrayBuffer, fileName: string, mimeType: string = 'application/pdf'): Promise<void> {
+    try {
+      const base64Str = arrayBufferToBase64(buffer);
+      const CHUNK_SIZE = 400000; // ~300KB per document chunk, comfortably under 1MB limit
+      const totalChunks = Math.ceil(base64Str.length / CHUNK_SIZE);
+
+      // 1. Write header metadata
+      const metaRef = doc(db, FILE_BLOBS_COLLECTION, fileId);
+      await setDoc(metaRef, {
+        fileId,
+        fileName,
+        mimeType,
+        totalChunks,
+        totalSize: buffer.byteLength,
+        updatedAt: new Date().toISOString(),
+      });
+
+      // 2. Write all chunks
+      const chunkPromises = [];
+      for (let i = 0; i < totalChunks; i++) {
+        const chunkPart = base64Str.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        const chunkRef = doc(db, FILE_BLOBS_COLLECTION, fileId, 'chunks', String(i).padStart(4, '0'));
+        chunkPromises.push(
+          setDoc(chunkRef, {
+            fileId,
+            index: i,
+            chunkData: chunkPart,
+          })
+        );
+      }
+      await Promise.all(chunkPromises);
+      console.log(`Successfully stored binary file ${fileId} (${totalChunks} chunks) to Firestore`);
+    } catch (err) {
+      console.error('Error storing file blob to Firestore:', err);
+      throw err;
+    }
+  },
+
+  // Retrieve binary file from Firestore chunks
+  async getFileBlob(fileId: string): Promise<{ buffer: ArrayBuffer; fileName?: string; mimeType?: string } | null> {
+    try {
+      if (!fileId) return null;
+      const metaRef = doc(db, FILE_BLOBS_COLLECTION, fileId);
+      const metaSnap = await getDoc(metaRef);
+      if (!metaSnap.exists()) {
+        return null;
+      }
+      const metaData = metaSnap.data();
+      const totalChunks = metaData.totalChunks || 1;
+
+      // Read chunks
+      const chunkPromises = [];
+      for (let i = 0; i < totalChunks; i++) {
+        const chunkRef = doc(db, FILE_BLOBS_COLLECTION, fileId, 'chunks', String(i).padStart(4, '0'));
+        chunkPromises.push(getDoc(chunkRef));
+      }
+      const chunkSnaps = await Promise.all(chunkPromises);
+      let combinedBase64 = '';
+      for (const cSnap of chunkSnaps) {
+        if (cSnap.exists()) {
+          combinedBase64 += cSnap.data()?.chunkData || '';
+        }
+      }
+
+      if (!combinedBase64) return null;
+
+      const buffer = base64ToArrayBuffer(combinedBase64);
+      return {
+        buffer,
+        fileName: metaData.fileName,
+        mimeType: metaData.mimeType,
+      };
+    } catch (err) {
+      console.error(`Error retrieving file blob ${fileId} from Firestore:`, err);
+      return null;
+    }
+  },
+
+  // Delete binary file from Firestore
+  async deleteFileBlob(fileId: string): Promise<void> {
+    try {
+      if (!fileId) return;
+      const metaRef = doc(db, FILE_BLOBS_COLLECTION, fileId);
+      const metaSnap = await getDoc(metaRef);
+      if (metaSnap.exists()) {
+        const totalChunks = metaSnap.data()?.totalChunks || 1;
+        const deletePromises = [deleteDoc(metaRef)];
+        for (let i = 0; i < totalChunks; i++) {
+          const chunkRef = doc(db, FILE_BLOBS_COLLECTION, fileId, 'chunks', String(i).padStart(4, '0'));
+          deletePromises.push(deleteDoc(chunkRef));
+        }
+        await Promise.all(deletePromises);
+      }
+    } catch (err) {
+      console.warn('Error deleting file blob from Firestore:', err);
+    }
   }
 };

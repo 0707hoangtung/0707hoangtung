@@ -50,6 +50,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
   const [fileName, setFileName] = useState<string>('');
   const [fileSize, setFileSize] = useState<string>('');
   const [fileUrl, setFileUrl] = useState<string>('');
+  const [fileId, setFileId] = useState<string>('');
   const [previewHtml, setPreviewHtml] = useState<string>('');
   const [uploading, setUploading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
@@ -76,6 +77,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       setFileName(editingDoc.fileName || '');
       setFileSize(editingDoc.fileSize || '');
       setFileUrl(editingDoc.fileUrl || '');
+      setFileId(editingDoc.fileId || '');
     } else {
       setModuleId(defaultModuleId);
       const mod = MODULES.find((m) => m.id === defaultModuleId) || MODULES[0];
@@ -97,6 +99,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       setFileName('');
       setFileSize('');
       setFileUrl('');
+      setFileId('');
     }
     setErrorMsg('');
   }, [editingDoc, defaultModuleId, defaultSubCategoryId, isOpen]);
@@ -202,14 +205,15 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
     try {
       const uploadResult = await storageService.uploadFile(file);
+      if (uploadResult.fileId) {
+        setFileId(uploadResult.fileId);
+      }
       if (uploadResult.fileUrl) {
         setFileUrl(uploadResult.fileUrl);
-        setFileName(uploadResult.fileName || file.name);
-        if (uploadResult.fileSize) {
-          setFileSize(uploadResult.fileSize);
-        }
-      } else {
-        setFileName(file.name);
+      }
+      setFileName(uploadResult.fileName || file.name);
+      if (uploadResult.fileSize) {
+        setFileSize(uploadResult.fileSize);
       }
     } catch (uploadErr) {
       console.warn('Upload error:', uploadErr);
@@ -255,6 +259,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
         fileName: fileName || undefined,
         fileSize: fileSize || undefined,
         fileUrl: fileUrl || undefined,
+        fileId: fileId || undefined,
         driveLink: driveLink.trim() || undefined,
         description: description.trim(),
         content: content.trim(),

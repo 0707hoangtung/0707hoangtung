@@ -11,6 +11,14 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Binary chunk storage for files
+    match /fileBlobs/{fileId} {
+      allow read, write: if true;
+      match /chunks/{chunkId} {
+        allow read, write: if true;
+      }
+    }
+
     // Default fallback
     match /{document=**} {
       allow read, write: if true;
