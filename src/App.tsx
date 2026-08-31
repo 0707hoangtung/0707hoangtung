@@ -229,7 +229,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] flex flex-col font-sans text-slate-800 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#222834] flex flex-col font-sans text-slate-100 selection:bg-blue-600 selection:text-white">
       
       {/* Top Header */}
       <Header
@@ -296,15 +296,15 @@ export default function App() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200/90 py-8 text-center text-xs text-slate-500 mt-12">
+      <footer className="bg-[#181d26] border-t border-[#313a4a] py-8 text-center text-xs text-slate-400 mt-12">
         <div className="max-w-7xl mx-auto px-4 space-y-2">
-          <p className="font-bold text-slate-800">
+          <p className="font-bold text-slate-200">
             HỒ SƠ CÁ NHÂN GIÁO VIÊN • {profile.name.toUpperCase()} - BỘ MÔN {profile.subject.toUpperCase()}
           </p>
-          <p className="text-slate-600">
+          <p className="text-slate-400">
             Định dạng theo Công văn 5512/BGDĐT & Chương trình Giáo dục Phổ thông 2018 • Lưu trữ vĩnh viễn trực tuyến
           </p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Hệ thống quản lý giáo án Toán 10, 11, 12, Kế hoạch giáo dục & Ngân hàng đề thi THPT.
           </p>
         </div>

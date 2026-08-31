@@ -162,19 +162,19 @@ export const DocumentList: React.FC<DocumentListProps> = ({
     <div className="space-y-6">
       
       {/* Category Title & Controls Bar */}
-      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
+      <div className="bg-[#181d26] rounded-2xl p-5 sm:p-6 border border-[#313a4a] shadow-md space-y-4">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 {getSectionTitle()}
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1d62ed] border border-blue-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-950/70 text-blue-300 border border-blue-800/80">
                 {filteredDocuments.length} tài liệu
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
               {getSectionDescription()}
             </p>
           </div>
@@ -183,14 +183,14 @@ export const DocumentList: React.FC<DocumentListProps> = ({
           <div className="flex items-center gap-2.5 self-start md:self-auto">
             
             {/* Grid / Table switch */}
-            <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <div className="flex items-center p-1 bg-[#222834] rounded-xl border border-[#374355]">
               <button
                 id="view-mode-grid-btn"
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#1d62ed] shadow-xs font-bold'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#1d62ed] text-white shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-white'
                 }`}
                 title="Dạng lưới thẻ"
               >
@@ -201,8 +201,8 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                 onClick={() => setViewMode('table')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#1d62ed] shadow-xs font-bold'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#1d62ed] text-white shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-white'
                 }`}
                 title="Dạng danh sách bảng"
               >
@@ -224,7 +224,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         </div>
 
         {/* Filter Toolbar */}
-        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-[#313a4a] flex flex-wrap items-center justify-between gap-3 text-xs">
           
           <div className="flex flex-wrap items-center gap-2">
             
@@ -233,7 +233,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               id="filter-grade-select"
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
-              className="bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium px-3 py-1.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+              className="bg-[#222834] hover:bg-[#28313f] text-slate-200 font-medium px-3 py-1.5 rounded-xl border border-[#374355] outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
             >
               <option value="all">Tất cả Khối</option>
               <option value="10">Khối 10</option>
@@ -246,7 +246,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               id="filter-semester-select"
               value={semesterFilter}
               onChange={(e) => setSemesterFilter(e.target.value)}
-              className="bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium px-3 py-1.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+              className="bg-[#222834] hover:bg-[#28313f] text-slate-200 font-medium px-3 py-1.5 rounded-xl border border-[#374355] outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
             >
               <option value="all">Tất cả Học kỳ</option>
               <option value="Học kỳ I">Học kỳ I</option>
@@ -259,7 +259,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               id="filter-filetype-select"
               value={fileTypeFilter}
               onChange={(e) => setFileTypeFilter(e.target.value)}
-              className="bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium px-3 py-1.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+              className="bg-[#222834] hover:bg-[#28313f] text-slate-200 font-medium px-3 py-1.5 rounded-xl border border-[#374355] outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
             >
               <option value="all">Định dạng file</option>
               <option value="pdf">PDF</option>
@@ -278,7 +278,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                   setFileTypeFilter('all');
                   onClearFilters();
                 }}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer"
+                className="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-950/40 cursor-pointer"
               >
                 Đặt lại bộ lọc
               </button>
@@ -293,7 +293,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               id="sort-by-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-50 text-slate-700 font-medium py-1 px-2 rounded-lg border border-slate-200 outline-none cursor-pointer focus:ring-1 focus:ring-blue-500"
+              className="bg-[#222834] text-slate-200 font-medium py-1 px-2 rounded-lg border border-[#374355] outline-none cursor-pointer focus:ring-1 focus:ring-blue-500"
             >
               <option value="date-desc">Mới nhất trước</option>
               <option value="date-asc">Cũ nhất trước</option>
@@ -308,13 +308,13 @@ export const DocumentList: React.FC<DocumentListProps> = ({
 
       {/* Main Content Area: Cards or Table */}
       {filteredDocuments.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 text-center border border-slate-200/90 shadow-xs space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#1d62ed] border border-blue-100 flex items-center justify-center mx-auto">
+        <div className="bg-[#181d26] rounded-2xl p-12 text-center border border-[#313a4a] shadow-md space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-blue-950/70 text-blue-400 border border-blue-800/80 flex items-center justify-center mx-auto">
             <FolderOpen className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-slate-900">Không tìm thấy tài liệu nào</h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
+            <h3 className="text-lg font-bold text-white">Không tìm thấy tài liệu nào</h3>
+            <p className="text-sm text-slate-400 max-w-md mx-auto">
               Không có tài liệu nào phù hợp với danh mục hoặc từ khóa tìm kiếm hiện tại.
             </p>
           </div>
@@ -326,7 +326,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                 setFileTypeFilter('all');
                 onClearFilters();
               }}
-              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-200 bg-[#222834] hover:bg-[#28313f] border border-[#374355] transition-colors cursor-pointer"
             >
               Xóa tất cả bộ lọc
             </button>
@@ -354,10 +354,10 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         </div>
       ) : (
         /* Table View */
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-[#181d26] rounded-2xl border border-[#313a4a] shadow-md overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs font-bold text-slate-600 uppercase border-b border-slate-200">
+            <table className="w-full text-left text-sm text-slate-200">
+              <thead className="bg-[#222834] text-xs font-bold text-slate-300 uppercase border-b border-[#313a4a]">
                 <tr>
                   <th className="py-3.5 px-4">Tên tài liệu / Kế hoạch</th>
                   <th className="py-3.5 px-3">Danh mục</th>
@@ -367,36 +367,36 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                   <th className="py-3.5 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#2a3444]">
                 {filteredDocuments.map((doc) => (
                   <tr 
                     key={doc.id}
-                    className={`hover:bg-slate-50/80 transition-colors ${doc.pinned ? 'bg-amber-50/50' : ''}`}
+                    className={`hover:bg-[#222834]/80 transition-colors ${doc.pinned ? 'bg-amber-950/20' : ''}`}
                   >
-                    <td className="py-3 px-4 font-semibold text-slate-900">
+                    <td className="py-3 px-4 font-semibold text-white">
                       <div className="flex items-center gap-2">
-                        {doc.pinned && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />}
+                        {doc.pinned && <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />}
                         <span 
                           onClick={() => onView(doc)}
-                          className="cursor-pointer hover:text-[#1d62ed] line-clamp-1"
+                          className="cursor-pointer hover:text-blue-400 line-clamp-1"
                         >
                           {doc.title}
                         </span>
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium border border-slate-200">
+                      <span className="text-xs px-2 py-0.5 rounded-md bg-[#222834] text-slate-300 font-medium border border-[#374355]">
                         {doc.subCategoryName}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-xs text-slate-500">
+                    <td className="py-3 px-3 text-xs text-slate-400">
                       {doc.semester || 'Cả năm'}
                     </td>
-                    <td className="py-3 px-3 text-xs text-slate-500">
+                    <td className="py-3 px-3 text-xs text-slate-400">
                       {doc.schoolYear}
                     </td>
                     <td className="py-3 px-3">
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-md bg-blue-50 text-[#1d62ed] border border-blue-200">
+                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-md bg-blue-950/70 text-blue-300 border border-blue-800/80">
                         {doc.fileType}
                       </span>
                     </td>
@@ -404,7 +404,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => onView(doc)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold text-[#1d62ed] bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold text-blue-300 bg-blue-950/70 hover:bg-blue-900/80 border border-blue-800/80 cursor-pointer"
                           title="Mở cửa sổ xem trước tài liệu (Word / PDF)"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -414,7 +414,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                         {/* Download Original if uploaded, otherwise Word */}
                         <button
                           onClick={() => downloadOriginalDocument(doc)}
-                          className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-white cursor-pointer"
                           title={doc.fileUrl ? `Tải tệp gốc: ${doc.fileName || doc.title}` : 'Tải xuống tài liệu'}
                         >
                           <Download className="w-4 h-4" />
@@ -422,14 +422,14 @@ export const DocumentList: React.FC<DocumentListProps> = ({
 
                         <button
                           onClick={() => exportDocumentToWord(doc)}
-                          className="p-1 text-slate-500 hover:text-[#1d62ed] cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-blue-400 cursor-pointer"
                           title="Xuất file Word (.doc)"
                         >
                           <FileText className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => exportDocumentToPdf(doc)}
-                          className="p-1 text-slate-500 hover:text-rose-600 cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-rose-400 cursor-pointer"
                           title="In / Lưu PDF"
                         >
                           <Printer className="w-4 h-4" />
@@ -439,7 +439,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                             href={doc.driveLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1 text-slate-500 hover:text-[#1d62ed] cursor-pointer"
+                            className="p-1 text-slate-400 hover:text-blue-400 cursor-pointer"
                             title="Mở Google Drive"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -449,14 +449,14 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                           <>
                             <button
                               onClick={() => onEdit(doc)}
-                              className="p-1 text-slate-500 hover:text-[#1d62ed] cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-blue-400 cursor-pointer"
                               title="Sửa"
                             >
                               <Edit className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => onDelete(doc.id)}
-                              className="p-1 text-slate-500 hover:text-rose-600 cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-rose-400 cursor-pointer"
                               title="Xóa"
                             >
                               <Trash2 className="w-4 h-4" />

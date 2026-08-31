@@ -142,15 +142,15 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
     : '';
 
   return (
-    <div className={`flex flex-col bg-slate-100 rounded-2xl border border-slate-300/80 overflow-hidden shadow-inner ${className} ${isFullscreen ? 'fixed inset-0 z-50 rounded-none h-screen' : ''}`}>
+    <div className={`flex flex-col bg-[#181d26] rounded-2xl border border-[#313a4a] overflow-hidden shadow-inner ${className} ${isFullscreen ? 'fixed inset-0 z-50 rounded-none h-screen' : ''}`}>
       
       {/* Top Viewer Control Bar */}
       {showHeaderControls && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-800 text-white select-none border-b border-slate-700 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#141820] text-white select-none border-b border-[#313a4a] text-xs">
           
           {/* File Label & Type Badge */}
           <div className="flex items-center gap-2 min-w-0">
-            <span className="px-2 py-0.5 rounded font-bold uppercase text-[10px] bg-emerald-500 text-slate-950">
+            <span className="px-2 py-0.5 rounded font-bold uppercase text-[10px] bg-blue-600 text-white">
               {doc.fileType || (isPdf ? 'PDF' : 'DOCX')}
             </span>
             <span className="font-medium text-slate-200 truncate max-w-[220px] sm:max-w-md">
@@ -162,11 +162,11 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
           <div className="flex items-center gap-1.5 ml-auto">
             {/* Zoom Controls (for Word/HTML) */}
             {isDocx && (
-              <div className="flex items-center gap-1 bg-slate-700/70 rounded-lg p-0.5 border border-slate-600">
+              <div className="flex items-center gap-1 bg-[#222834] rounded-lg p-0.5 border border-[#374355]">
                 <button
                   type="button"
                   onClick={handleZoomOut}
-                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-slate-600 transition-colors cursor-pointer"
+                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
                   title="Thu nhỏ (-15%)"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
@@ -182,7 +182,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
                 <button
                   type="button"
                   onClick={handleZoomIn}
-                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-slate-600 transition-colors cursor-pointer"
+                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
                   title="Phóng to (+15%)"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
@@ -194,10 +194,10 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             <button
               type="button"
               onClick={handleCopyText}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#222834] hover:bg-[#28313f] text-slate-200 hover:text-white border border-[#374355] transition-colors cursor-pointer"
               title="Sao chép nội dung văn bản"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
               <span className="hidden sm:inline">{copied ? 'Đã chép' : 'Sao chép'}</span>
             </button>
 
@@ -205,7 +205,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             <button
               type="button"
               onClick={() => downloadOriginalDocument(doc)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1d62ed] hover:bg-[#1853cc] text-white font-bold transition-colors cursor-pointer"
               title="Tải về tệp gốc nguyên bản"
             >
               <Download className="w-3.5 h-3.5" />
@@ -218,7 +218,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
                 href={fileUrl.startsWith('/uploads/') ? `/api/preview-file/${fileUrl.replace('/uploads/', '')}` : fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#222834] hover:bg-[#28313f] text-slate-200 hover:text-white border border-[#374355] transition-colors cursor-pointer"
                 title="Mở toàn trang trong tab mới"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -229,7 +229,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             <button
               type="button"
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#222834] hover:bg-[#28313f] text-slate-200 hover:text-white border border-[#374355] transition-colors cursor-pointer"
               title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
             >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -239,7 +239,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
       )}
 
       {/* Main Preview Viewing Area */}
-      <div className="flex-1 overflow-auto relative p-3 sm:p-6 flex justify-center bg-slate-200/90">
+      <div className="flex-1 overflow-auto relative p-3 sm:p-6 flex justify-center bg-[#1c222c]">
 
         {/* CASE 1: PDF Viewer with Canvas rendering (bypasses Chrome iframe block) */}
         {isPdf && fileUrl ? (
@@ -256,8 +256,8 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center' }}
           >
             {loadingDocx && (
-              <div className="flex items-center justify-center p-12 bg-white rounded-2xl shadow-md border border-slate-200 w-full max-w-2xl text-slate-600 gap-3">
-                <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+              <div className="flex items-center justify-center p-12 bg-[#181d26] rounded-2xl shadow-md border border-[#313a4a] w-full max-w-2xl text-slate-300 gap-3">
+                <RefreshCw className="w-5 h-5 animate-spin text-blue-400" />
                 <span className="text-sm font-medium">Đang kết xuất trang Word chuẩn A4...</span>
               </div>
             )}
@@ -272,7 +272,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
             {(!docxRendered && !loadingDocx) && (
               <div className="w-full max-w-3xl bg-white shadow-xl rounded-lg p-8 sm:p-12 border border-slate-200 space-y-6">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500">
-                  <div className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                  <div className="flex items-center gap-1.5 text-blue-700 font-semibold">
                     <FileCheck className="w-4 h-4" />
                     <span>Nội dung văn bản trích xuất: {doc.fileName || doc.title}</span>
                   </div>
@@ -296,7 +296,7 @@ export const DocumentPreviewViewer: React.FC<DocumentPreviewViewerProps> = ({
           /* CASE 3: General Document / Outline / Formatted Content */
           <div className="w-full max-w-3xl bg-white shadow-xl rounded-lg p-8 sm:p-12 border border-slate-200 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500">
-              <span className="font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+              <span className="font-semibold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
                 {doc.subCategoryName} • {doc.schoolYear}
               </span>
               <span className="text-slate-400 font-mono">{doc.fileType?.toUpperCase()}</span>

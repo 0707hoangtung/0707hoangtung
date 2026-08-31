@@ -62,7 +62,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Modal Box */}
-      <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="relative z-10 w-full max-w-md bg-[#181d26] rounded-3xl shadow-2xl border border-[#313a4a] overflow-hidden">
         
         {/* Top visual decoration */}
         <div className="bg-gradient-to-tr from-[#164ebf] via-[#1d62ed] to-[#256cf6] p-6 text-white text-center relative">
@@ -89,14 +89,14 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Mật khẩu giáo viên *
             </label>
             <div className="relative">
@@ -108,12 +108,12 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Nhập mật khẩu quản trị..."
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:border-[#1d62ed] focus:ring-2 focus:ring-blue-500/20 outline-none"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#374355] bg-[#222834] text-sm font-semibold text-white focus:border-[#3b82f6] focus:ring-2 focus:ring-blue-500/20 outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -122,12 +122,12 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
 
           {/* Remember session checkbox */}
           <div className="flex items-center text-xs">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+            <label className="flex items-center gap-2 cursor-pointer select-none text-slate-300">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-3.5 h-3.5 rounded text-[#1d62ed] focus:ring-blue-500 border-slate-300"
+                className="w-3.5 h-3.5 rounded text-[#1d62ed] focus:ring-blue-500 border-slate-600 bg-[#222834]"
               />
               <span>Ghi nhớ phiên đăng nhập</span>
             </label>

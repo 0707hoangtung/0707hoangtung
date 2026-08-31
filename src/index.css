@@ -1,35 +1,35 @@
 @import "tailwindcss";
 
-/* White-grey (trắng ghi) modern background & smooth scroll */
+/* Ash gray (xám tro) elegant background & smooth scroll */
 html {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #222834;
+  color: #f1f5f9;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #222834;
+  color: #f1f5f9;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Scrollbar in sleek royal blue */
+/* Custom Scrollbar in sleek ash slate */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #e2e8f0;
+  background: #181d26;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: #475569;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #1d62ed;
+  background: #3b82f6;
 }
 
 /* Word Document (.docx) Preview Content Styles */

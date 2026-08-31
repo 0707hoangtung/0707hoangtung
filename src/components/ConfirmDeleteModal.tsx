@@ -28,41 +28,41 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
       />
 
       {/* Modal Box */}
-      <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="relative z-10 w-full max-w-md bg-[#181d26] rounded-3xl shadow-2xl border border-[#313a4a] overflow-hidden">
         
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 bg-rose-50/70 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-rose-700">
-            <div className="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5 text-rose-600" />
+        <div className="p-5 border-b border-[#313a4a] bg-rose-950/40 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-rose-400">
+            <div className="w-9 h-9 rounded-xl bg-rose-950/80 border border-rose-800 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5 text-rose-400" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 leading-tight">Xác nhận xóa tài liệu</h3>
-              <p className="text-xs text-rose-700">Hành động này không thể hoàn tác</p>
+              <h3 className="text-base font-bold text-white leading-tight">Xác nhận xóa tài liệu</h3>
+              <p className="text-xs text-rose-400">Hành động này không thể hoàn tác</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
             disabled={isDeleting}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer disabled:opacity-50"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-4 text-sm text-slate-600">
+        <div className="p-6 space-y-4 text-sm text-slate-300">
           <p>
             Quý thầy cô có chắc chắn muốn xóa vĩnh viễn tài liệu sau khỏi hệ thống?
           </p>
 
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div className="font-bold text-slate-900 text-sm line-clamp-2">
+          <div className="p-4 rounded-2xl bg-[#222834] border border-[#374355] space-y-2">
+            <div className="font-bold text-white text-sm line-clamp-2">
               {document.title}
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span className="px-2 py-0.5 rounded-md bg-[#181d26] text-slate-300 font-medium border border-[#374355]">
                 {document.subCategoryName}
               </span>
               <span>•</span>
@@ -70,7 +70,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
               {document.fileName && (
                 <>
                   <span>•</span>
-                  <span className="truncate max-w-[180px] text-slate-600 font-mono">
+                  <span className="truncate max-w-[180px] text-slate-300 font-mono">
                     {document.fileName}
                   </span>
                 </>
@@ -78,18 +78,18 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             </div>
           </div>
 
-          <p className="text-xs text-slate-500 italic">
+          <p className="text-xs text-slate-400 italic">
             Tài liệu sẽ bị gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu trên máy chủ và kho lưu trữ cá nhân.
           </p>
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+        <div className="p-4 bg-[#181d26] border-t border-[#313a4a] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-[#222834] transition-colors cursor-pointer disabled:opacity-50"
           >
             Hủy bỏ
           </button>

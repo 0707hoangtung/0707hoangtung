@@ -236,35 +236,35 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-[#060e09]/80 backdrop-blur-xs transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Modal Box */}
-      <div className="relative z-10 w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative z-10 w-full max-w-3xl bg-[#181d26] rounded-3xl shadow-2xl border border-[#313a4a] overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-[#313a4a] bg-[#1c222c] flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            <h3 className="text-lg sm:text-xl font-bold text-white">
               {editingDoc ? 'Chỉnh sửa tài liệu' : 'Thêm tài liệu / Giáo án mới'}
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-400">
               Dữ liệu sẽ được lưu trữ vĩnh viễn trên hệ thống và đồng bộ trực tuyến.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 bg-white">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 bg-[#181d26]">
           
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs sm:text-sm flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -273,17 +273,17 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Modul chính *
               </label>
               <select
                 id="form-module-select"
                 value={moduleId}
                 onChange={(e) => handleModuleChange(e.target.value as ModuleId)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 text-slate-900 focus:bg-white focus:border-[#1d62ed] outline-none cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#374355] text-sm font-medium bg-[#222834] text-white focus:border-[#3b82f6] outline-none cursor-pointer"
               >
                 {MODULES.map((mod) => (
-                  <option key={mod.id} value={mod.id} className="bg-white text-slate-900">
+                  <option key={mod.id} value={mod.id} className="bg-[#181d26] text-white">
                     {mod.name}
                   </option>
                 ))}
@@ -291,17 +291,17 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Lựa chọn danh mục con *
               </label>
               <select
                 id="form-subcategory-select"
                 value={subCategoryId}
                 onChange={(e) => handleSubCategoryChange(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 text-slate-900 focus:bg-white focus:border-[#1d62ed] outline-none cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#374355] text-sm font-medium bg-[#222834] text-white focus:border-[#3b82f6] outline-none cursor-pointer"
               >
                 {activeModuleConfig.subCategories.map((sub) => (
-                  <option key={sub.id} value={sub.id} className="bg-white text-slate-900">
+                  <option key={sub.id} value={sub.id} className="bg-[#181d26] text-white">
                     {sub.name}
                   </option>
                 ))}
@@ -312,7 +312,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
           {/* Document Title */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Tên tài liệu / Kế hoạch bài dạy *
             </label>
             <input
@@ -322,7 +322,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="VD: Kế hoạch bài dạy: Hàm số bậc hai và đồ thị (Toán 10)..."
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white placeholder-slate-400 focus:border-[#1d62ed] focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#374355] text-sm font-semibold text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none transition-all"
             />
           </div>
 
@@ -330,7 +330,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Năm học
               </label>
               <input
@@ -338,58 +338,58 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                 value={schoolYear}
                 onChange={(e) => setSchoolYear(e.target.value)}
                 placeholder="2024 - 2025"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50 placeholder-slate-400 focus:border-[#1d62ed] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-sm text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Học kỳ
               </label>
               <select
                 value={semester}
                 onChange={(e) => setSemester(e.target.value as any)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50 focus:border-[#1d62ed] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-sm text-white bg-[#222834] focus:border-[#3b82f6] outline-none"
               >
-                <option value="Học kỳ I" className="bg-white">Học kỳ I</option>
-                <option value="Học kỳ II" className="bg-white">Học kỳ II</option>
-                <option value="Cả năm" className="bg-white">Cả năm</option>
+                <option value="Học kỳ I" className="bg-[#181d26]">Học kỳ I</option>
+                <option value="Học kỳ II" className="bg-[#181d26]">Học kỳ II</option>
+                <option value="Cả năm" className="bg-[#181d26]">Cả năm</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Khối lớp
               </label>
               <select
                 value={grade}
                 onChange={(e) => setGrade(e.target.value as any)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50 focus:border-[#1d62ed] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-sm text-white bg-[#222834] focus:border-[#3b82f6] outline-none"
               >
-                <option value="10" className="bg-white">Khối 10</option>
-                <option value="11" className="bg-white">Khối 11</option>
-                <option value="12" className="bg-white">Khối 12</option>
-                <option value="all" className="bg-white">Tất cả các khối</option>
+                <option value="10" className="bg-[#181d26]">Khối 10</option>
+                <option value="11" className="bg-[#181d26]">Khối 11</option>
+                <option value="12" className="bg-[#181d26]">Khối 12</option>
+                <option value="all" className="bg-[#181d26]">Tất cả các khối</option>
               </select>
             </div>
 
           </div>
 
           {/* File Upload & Google Drive Link */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#222834] border border-[#374355] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Đính kèm tệp tin & Liên kết trực tuyến
               </span>
-              <span className="text-[11px] text-slate-500">PDF, Word, Excel, PPTX hoặc Drive</span>
+              <span className="text-[11px] text-slate-400">PDF, Word, Excel, PPTX hoặc Drive</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* File upload picker */}
               <div className="relative">
-                <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 hover:border-[#1d62ed] rounded-xl bg-white cursor-pointer transition-colors group">
-                  <Upload className="w-6 h-6 text-slate-400 group-hover:text-[#1d62ed] mb-1 transition-colors" />
-                  <span className="text-xs font-medium text-slate-700 text-center">
+                <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-[#374355] hover:border-[#3b82f6] rounded-xl bg-[#181d26] cursor-pointer transition-colors group">
+                  <Upload className="w-6 h-6 text-slate-400 group-hover:text-blue-400 mb-1 transition-colors" />
+                  <span className="text-xs font-medium text-slate-200 text-center">
                     {uploading ? 'Đang xử lý tệp...' : fileName ? fileName : 'Chọn hoặc kéo thả tệp tại đây'}
                   </span>
                   <span className="text-[10px] text-slate-400 mt-0.5">Tối đa 50MB</span>
@@ -405,7 +405,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               {/* Google Drive Link */}
               <div className="flex flex-col justify-between space-y-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
                     Liên kết Google Drive / OneDrive
                   </label>
                   <div className="relative">
@@ -415,31 +415,31 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                       value={driveLink}
                       onChange={(e) => setDriveLink(e.target.value)}
                       placeholder="https://drive.google.com/..."
-                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:border-[#1d62ed] outline-none"
+                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#374355] bg-[#181d26] text-white placeholder-slate-500 focus:border-[#3b82f6] outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
                       Loại file
                     </label>
                     <select
                       value={fileType}
                       onChange={(e) => setFileType(e.target.value as FileType)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-[#1d62ed] outline-none"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#374355] bg-[#181d26] text-white focus:border-[#3b82f6] outline-none"
                     >
-                      <option value="pdf" className="bg-white">PDF</option>
-                      <option value="docx" className="bg-white">Word (.docx)</option>
-                      <option value="xlsx" className="bg-white">Excel (.xlsx)</option>
-                      <option value="pptx" className="bg-white">PowerPoint (.pptx)</option>
-                      <option value="link" className="bg-white">Liên kết Drive</option>
-                      <option value="text" className="bg-white">Văn bản soạn</option>
+                      <option value="pdf" className="bg-[#181d26]">PDF</option>
+                      <option value="docx" className="bg-[#181d26]">Word (.docx)</option>
+                      <option value="xlsx" className="bg-[#181d26]">Excel (.xlsx)</option>
+                      <option value="pptx" className="bg-[#181d26]">PowerPoint (.pptx)</option>
+                      <option value="link" className="bg-[#181d26]">Liên kết Drive</option>
+                      <option value="text" className="bg-[#181d26]">Văn bản soạn</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
                       Dung lượng
                     </label>
                     <input
@@ -447,7 +447,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                       value={fileSize}
                       onChange={(e) => setFileSize(e.target.value)}
                       placeholder="1.2 MB"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:border-[#1d62ed] outline-none"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#374355] bg-[#181d26] text-white placeholder-slate-500 focus:border-[#3b82f6] outline-none"
                     />
                   </div>
                 </div>
@@ -458,7 +458,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Mô tả tóm tắt
             </label>
             <textarea
@@ -466,14 +466,14 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ghi chú về mục tiêu, chuẩn CV 5512, tích hợp CNTT hoặc cấu trúc đề thi..."
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 bg-white placeholder-slate-400 focus:border-[#1d62ed] focus:ring-2 focus:ring-blue-500/20 outline-none resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-xs sm:text-sm text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none resize-none"
             />
           </div>
 
           {/* Detailed Content / Outline */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Nội dung chi tiết / Kế hoạch bài dạy
               </label>
               <span className="text-[11px] text-slate-400">Hỗ trợ định dạng văn bản / Markdown</span>
@@ -483,7 +483,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="# KẾ HOẠCH BÀI DẠY...&#10;I. MỤC TIÊU&#10;II. THIẾT BỊ DẠY HỌC&#10;III. TIẾN TRÌNH DẠY HỌC..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono text-slate-900 bg-white placeholder-slate-400 focus:border-[#1d62ed] focus:ring-2 focus:ring-blue-500/20 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#374355] text-xs sm:text-sm font-mono text-slate-200 bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none"
             />
           </div>
 
@@ -491,7 +491,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Từ khóa / Nhãn (Cách nhau dấu phẩy)
               </label>
               <input
@@ -499,7 +499,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="CV 5512, Toán 10, KNTT, Đề thi..."
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 bg-white placeholder-slate-400 focus:border-[#1d62ed] outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#374355] text-xs sm:text-sm text-white bg-[#222834] placeholder-slate-500 focus:border-[#3b82f6] outline-none"
               />
             </div>
 
@@ -509,9 +509,9 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                   type="checkbox"
                   checked={pinned}
                   onChange={(e) => setPinned(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#1d62ed] focus:ring-blue-500 border-slate-300 bg-white"
+                  className="w-4 h-4 rounded text-[#1d62ed] focus:ring-blue-500 border-[#374355] bg-[#222834]"
                 />
-                <span className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                <span className="text-xs font-bold text-slate-200 flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                   Ghim tài liệu quan trọng lên đầu trang
                 </span>
@@ -521,11 +521,11 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           </div>
 
           {/* Footer Save Actions */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[#313a4a] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-[#222834] transition-colors cursor-pointer"
             >
               Hủy bỏ
             </button>

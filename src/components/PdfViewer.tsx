@@ -185,9 +185,9 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl shadow-sm border border-slate-200 min-h-[450px] gap-3 text-slate-600">
-        <RefreshCw className="w-7 h-7 animate-spin text-emerald-600" />
-        <p className="text-sm font-semibold text-slate-800">Đang hiển thị tệp PDF trực tiếp qua Canvas...</p>
+      <div className="flex flex-col items-center justify-center p-12 bg-[#181d26] rounded-2xl shadow-sm border border-[#313a4a] min-h-[450px] gap-3 text-slate-300">
+        <RefreshCw className="w-7 h-7 animate-spin text-blue-400" />
+        <p className="text-sm font-semibold text-white">Đang hiển thị tệp PDF trực tiếp qua Canvas...</p>
         <span className="text-xs text-slate-400">Không phụ thuộc vào trình chặn của trình duyệt</span>
       </div>
     );
@@ -195,19 +195,19 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 bg-white rounded-2xl shadow-sm border border-rose-200 min-h-[400px] text-center gap-4">
-        <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+      <div className="flex flex-col items-center justify-center p-8 bg-[#181d26] rounded-2xl shadow-sm border border-rose-800 min-h-[400px] text-center gap-4">
+        <div className="w-12 h-12 rounded-full bg-rose-950/70 text-rose-400 flex items-center justify-center border border-rose-800">
           <AlertCircle className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="font-bold text-slate-900 text-base">Không thể mở xem trước trực tiếp</h4>
-          <p className="text-xs text-slate-500 max-w-md mt-1">{error}</p>
+          <h4 className="font-bold text-white text-base">Không thể mở xem trước trực tiếp</h4>
+          <p className="text-xs text-slate-400 max-w-md mt-1">{error}</p>
         </div>
         <div className="flex items-center gap-2">
           {onDownloadOriginal && (
             <button
               onClick={onDownloadOriginal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1d62ed] hover:bg-[#1853cc] text-white text-xs font-bold transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Tải tệp PDF về máy</span>
@@ -217,7 +217,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             href={fileUrl.startsWith('/uploads/') ? `/api/preview-file/${fileUrl.replace('/uploads/', '')}` : fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium border border-slate-300 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#222834] hover:bg-[#28313f] text-slate-200 text-xs font-medium border border-[#374355] transition-colors"
           >
             <ExternalLink className="w-4 h-4" />
             <span>Mở tab mới</span>
@@ -228,16 +228,16 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full w-full bg-slate-200 rounded-xl overflow-hidden shadow-inner">
+    <div className="flex flex-col h-full w-full bg-[#141820] rounded-xl overflow-hidden shadow-inner">
       {/* PDF Sub-Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-700 text-white text-xs border-b border-slate-600 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#181d26] text-white text-xs border-b border-[#313a4a] shrink-0">
         
         {/* Pagination Controls */}
         <div className="flex items-center gap-1.5">
           <button
             onClick={prevPage}
             disabled={currentPage <= 1}
-            className="p-1 rounded hover:bg-slate-600 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
+            className="p-1 rounded hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
             title="Trang trước"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -250,19 +250,19 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           <button
             onClick={nextPage}
             disabled={currentPage >= numPages}
-            className="p-1 rounded hover:bg-slate-600 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
+            className="p-1 rounded hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
             title="Trang sau"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <div className="h-4 w-px bg-slate-600 mx-1" />
+          <div className="h-4 w-px bg-slate-700 mx-1" />
 
           {/* View Mode Toggle */}
           <button
             onClick={() => setRenderMode(renderMode === 'all' ? 'single' : 'all')}
             className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
-              renderMode === 'all' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-slate-200'
+              renderMode === 'all' ? 'bg-blue-600 text-white' : 'bg-[#222834] text-slate-300 hover:text-white'
             }`}
             title="Chuyển chế độ cuộn liên tục / Từng trang"
           >
@@ -274,31 +274,31 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             onClick={handleZoomOut}
-            className="p-1 rounded hover:bg-slate-600 text-slate-200 cursor-pointer"
+            className="p-1 rounded hover:bg-slate-700 text-slate-200 cursor-pointer"
             title="Thu nhỏ"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleResetZoom}
-            className="px-1.5 font-mono text-[11px] hover:bg-slate-600 rounded text-slate-200 cursor-pointer"
+            className="px-1.5 font-mono text-[11px] hover:bg-slate-700 rounded text-slate-200 cursor-pointer"
             title="Tỷ lệ 100%"
           >
             {Math.round(scale * 100 / 1.2)}%
           </button>
           <button
             onClick={handleZoomIn}
-            className="p-1 rounded hover:bg-slate-600 text-slate-200 cursor-pointer"
+            className="p-1 rounded hover:bg-slate-700 text-slate-200 cursor-pointer"
             title="Phóng to"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
 
-          <div className="h-4 w-px bg-slate-600 mx-1" />
+          <div className="h-4 w-px bg-slate-700 mx-1" />
 
           <button
             onClick={handleRotate}
-            className="p-1 rounded hover:bg-slate-600 text-slate-200 cursor-pointer"
+            className="p-1 rounded hover:bg-slate-700 text-slate-200 cursor-pointer"
             title="Xoay 90 độ"
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -309,10 +309,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       {/* Canvas Viewport */}
       <div 
         ref={containerRef}
-        className="flex-1 overflow-auto p-4 flex flex-col items-center gap-4 bg-slate-300/80 min-h-[500px]"
+        className="flex-1 overflow-auto p-4 flex flex-col items-center gap-4 bg-[#141820] min-h-[500px]"
       >
         {renderMode === 'single' ? (
-          <div className="bg-white shadow-xl rounded-sm p-1 border border-slate-300">
+          <div className="bg-white shadow-xl rounded-sm p-1 border border-slate-700">
             <canvas
               ref={(el) => {
                 if (el) canvasRefs.current.set(currentPage, el);
@@ -327,9 +327,9 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             return (
               <div 
                 key={pageNum} 
-                className="bg-white shadow-xl rounded-sm p-1 border border-slate-300 relative flex flex-col items-center"
+                className="bg-white shadow-xl rounded-sm p-1 border border-slate-700 relative flex flex-col items-center"
               >
-                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-900/60 text-white text-[10px] font-mono pointer-events-none">
+                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-mono pointer-events-none">
                   Trang {pageNum}
                 </div>
                 <canvas
